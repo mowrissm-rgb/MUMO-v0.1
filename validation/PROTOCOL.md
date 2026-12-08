@@ -648,3 +648,26 @@ Frozen before any run of this check. Tag `validation-protocol-v1.6`.
 **Known limits.** The filter is a name match on the Swiss-Prot header, so it works only for the organism string as UniProt writes it. Paralogues are the choice of the author, not of an orthology database. This tests the wrapper against BLAST, not whether the hits are biologically meaningful.
 
 **Result of v1.6 (run `runs/helixspecies/20261108T005438Z`, code at commit 39750d1).** HF1 to HF5 all pass: 10/10, 10/10, 10/10, never fewer with the filter and more for 2 targets, 10/10. No target errored and nothing was changed after the run. For reading the result: without the filter the 25 hits already contained all listed paralogues for 8 of the 10 targets; the filter changed the outcome for SRC (2 of 2 paralogues against 0 of 2) and CA2 (2 against 1). The options are not yet reachable from the chat front door.
+
+## Version 1.7: Pose held-out re-test of the ligand-selection fix
+
+Frozen before any run of this check. Tag `validation-protocol-v1.7`.
+
+**Why.** The Pose check of v0.7 had two misses that were not docking failures: 1CX2 (MUMO redocked the heme instead of the drug) and 2RH1 (it redocked cholesterol). The ligand-choice rule in `docking_engine.validate_native_redock` (largest hetero group not in `src/crystal_additives.py`, at least 6 heavy atoms) and the additive list were then changed, after those failures were seen. A pass on those two complexes is therefore a development result. This version tests the rule on complexes it was not designed on, chosen because they carry another large hetero group (heme, nucleotide cofactor, PEG) beside the drug.
+
+**Held-out set.** 20 entries, chosen by `scripts/select_pose_heldout.py` (selects only; never runs MUMO): the RCSB query of protocol v1.5 changed to 2 to 5 non-polymer entities and 150 to 600 polymer residues (22,026 hits), shuffled with seed 20261108; entries taken in that order, skipping the 11 development complexes of v0.7, any LINK-bonded (covalent) ligand, and any entry that does not have **exactly one** hetero group of at least 15 heavy atoms whose chemical-component name matches none of the non-drug keywords in the script, plus at least one other hetero group of at least 15 heavy atoms; that one group must have 15 to 45 heavy atoms. It is the **expected ligand**. The expected ligand comes from the RCSB chemical-component name, not from MUMO's own additive list. The list, the other large groups of each entry and the 582 entries skipped on the way are frozen in `manifests/poseheldout.json`.
+
+**Method.** For each complex: raw file from RCSB, MUMO receptor cleaning and preparation, grid from `auto_grid_from_pdb`, then `validate_native_redock` with the settings of v0.7 (Vina 1.2.5, exhaustiveness 16, seed 42, 3 replicas, 2.0 angstrom). Only the ligand choice and the redocking are tested here; reproducibility, replica bookkeeping and fault handling stay with v0.7.
+
+**Counting.** An error (any exception, or `validate_native_redock` returning None) counts as a wrong choice and a failed redock. Nothing is replaced.
+
+**Check PD1, ligand choice.** MUMO's chosen residue name equals the expected ligand for at least 80% of complexes (16 of 20).
+**Check PD2, redocking.** The expected ligand is chosen **and** its RMSD is under 2.0 angstrom for at least 50% of complexes (10 of 20), the floor of v0.7, not re-tuned. A Wilson 95% interval is reported.
+
+**Recorded, no pass/fail.** Per-complex RMSD and chosen ligand; the same counts split into two strata fixed here, **drug-like** (14) and **cofactor-like** (6: 6E0N, 4S35, 1I24, 2NSY, 2RKV, 3B6I, where the expected ligand is a nucleotide, flavin or coenzyme-A); every wrong choice named.
+
+**Disclosure of a change before freezing.** The first selection with this script had two buffer molecules (4KX5 and 1L4U, both HEPES, code EPE) as the expected ligand, because the keyword list did not match the long chemical name. The keywords `piperazine`, `ethanesulfon` and `morpholin` were added and the selection was re-run, which also replaced other entries behind them in the shuffled order. No MUMO result existed at that time. The first selection is not kept in the repository. After the second selection, six cofactor-like entries were noticed (above). The rule was **not** changed again; the stratum above is the response. The re-run also added an abort after 5 consecutive network failures, so an outage cannot silently skip entries.
+
+**Commitments.** Whatever the outcome is recorded here and in `RESULTS.md`, including a failure. The code is not changed to rescue a floor on this set; a later change needs another fresh set. Failed complexes are not replaced.
+
+**Known limits.** The expected ligand is a keyword rule on names written by the author, not a curated label, and it counts cofactors as drugs when their names carry none of the keywords (hence the stratum). Covalent ligands and heme-only cases are excluded by design. Ligands of 15 to 45 heavy atoms only. Twenty complexes give a wide interval.
