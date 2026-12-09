@@ -243,6 +243,18 @@ def _is_cas_continuation(frag, chain_open=False):
     return False
 
 
+class PreSplitName(str):
+    """One ligand name whose boundaries the caller already established.
+
+    A list read line-by-line from a pasted table has authoritative boundaries:
+    each line is one compound. Re-splitting on commas would break CAS-style
+    names the heuristic below does not recognise, e.g. "Hexadecanoic acid, ethyl
+    ester" -> "Hexadecanoic acid" + "ethyl ester", docking a different molecule
+    than the one named. Anything else (a model's comma-joined blob) is still
+    split as before.
+    """
+
+
 def split_ligand_names(text):
     """A pasted blob of ligand names -> a list of individual names.
 
@@ -256,6 +268,8 @@ def split_ligand_names(text):
     where they are not part of a CAS name (see _is_cas_continuation) and not
     between digits, so "3,4-Methylenedioxycinnamic acid" stays intact.
     """
+    if isinstance(text, PreSplitName):
+        return [str(text)] if str(text).strip() else []
     if isinstance(text, (list, tuple)):
         # already split by the caller; flatten one level in case an entry is
         # itself a pasted blob
