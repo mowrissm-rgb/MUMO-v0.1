@@ -33,7 +33,55 @@ present and the user asked for that action, run it — regardless of what the
 model decided. Asking is only allowed when something is genuinely missing.
 """
 
+import json
 import re
+
+
+# ── reading the model's JSON reply ───────────────────────────────────────────
+# The chat model echoes the user's targets and ligands back inside its JSON. A
+# long pasted list (dozens of compound names) needs more output tokens than the
+# fixed 900 the chat used to allow; the reply was cut off before its closing
+# brace, the old `re.search(...).group(0)` hit None and the user saw a raw
+# "AttributeError: 'NoneType' object has no attribute 'group'".
+
+class ModelReplyError(ValueError):
+    """The model's reply could not be read; the message says why, in plain words."""
+
+
+def reply_token_budget(user_msg, floor=900, ceiling=4096):
+    """Output-token budget for the chat turn, scaled to how much the user pasted.
+
+    The reply repeats the user's lists, so it grows with the message. Names full
+    of digits and punctuation tokenise badly (~2 chars/token) and JSON quoting
+    adds more, hence the generous 0.8 tokens per input character.
+    """
+    return max(floor, min(ceiling, int(len(user_msg or "") * 0.8) + 700))
+
+
+def extract_model_json(raw):
+    """Return the model's JSON reply as a dict, or raise ModelReplyError.
+
+    Deliberately does NOT repair a truncated object: guessing the missing tail
+    would silently drop part of the user's ligand list, which is worse than
+    asking them to resend it in smaller batches.
+    """
+    text = raw or ""
+    start = text.find("{")
+    if start < 0:
+        raise ModelReplyError("the model's reply contained no JSON object")
+    end = text.rfind("}")
+    if end <= start:
+        raise ModelReplyError(
+            "the model's reply was cut off before it finished (output length "
+            "limit) — usually a very long list of targets or ligands")
+    try:
+        data = json.loads(text[start:end + 1])
+    except json.JSONDecodeError as e:
+        raise ModelReplyError(f"the model's reply was not valid JSON ({e.msg})")
+    if not isinstance(data, dict):
+        raise ModelReplyError("the model's reply was JSON but not an object")
+    return data
+
 
 # What each action needs before it can run. A tuple of alternatives means "any
 # one of these is enough" — docking works from an explicit target OR a disease

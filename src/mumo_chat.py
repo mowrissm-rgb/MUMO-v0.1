@@ -1303,7 +1303,9 @@ def converse(msg):
     raw = ""
     try:
         with st.spinner("Thinking…"):
-            raw = _llm.chat(CONV_SYSTEM, prompt, temperature=0.3, max_tokens=900)
+            import dispatch as _dp
+            raw = _llm.chat(CONV_SYSTEM, prompt, temperature=0.3,
+                            max_tokens=_dp.reply_token_budget(msg))
     except Exception as e:
         detail = f"{type(e).__name__}: {e}"
         say("I couldn't reach the language model just now, so I can't work out "
@@ -1314,13 +1316,13 @@ def converse(msg):
             "Space being missing, expired, or rate-limited.")
         return
 
+    import dispatch as _dp
     try:
-        match = re.search(r"\{.*\}", raw, re.DOTALL)
-        data = _json.loads(match.group(0))
-    except Exception as e:
-        say("The model replied, but not in a form I could read. Could you say "
-            "that again?\n\n"
-            f"Technical detail: `{type(e).__name__}: {e}`\n\n"
+        data = _dp.extract_model_json(raw)
+    except _dp.ModelReplyError as e:
+        say("The model replied, but not in a form I could read — "
+            f"{e}. Could you say that again? If you pasted a long list, "
+            "sending it in smaller batches (about 20 ligands at a time) helps.\n\n"
             f"It said: `{(raw or '(empty response)')[:300]}`")
         return
 
