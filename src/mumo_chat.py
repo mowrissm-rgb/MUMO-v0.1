@@ -1290,11 +1290,15 @@ def converse(msg):
 
     # ── LLM-driven turn (full context: known slots + latest results + history) ──
     known = {k: c.get(k) for k in ("disease", "target", "ligand", "tier")}
+    # A long pasted ligand list is read here, in code, and never sent through the
+    # model (it would have to echo every name back inside its JSON reply).
+    import dispatch as _dpl
+    _pasted_ligands, _msg_for_model, _paste_notes = _dpl.split_pasted_ligands(msg)
     prompt = (f"Known so far: {_json.dumps(known)}\n"
               f"{_results_context()}\n\n"
               f"{_personalization_context()}\n\n"
               f"Conversation:\n{_history_text(14)}\n\n"
-              f'The user just said: "{msg}"\n\nReturn the JSON.')
+              f'The user just said: "{_msg_for_model}"\n\nReturn the JSON.')
     # These two failures were previously caught together by a bare `except`,
     # which printed the same friendly line whether the API was unreachable, the
     # key was rejected, or the model returned unparseable text. That hid the
@@ -1303,7 +1307,9 @@ def converse(msg):
     raw = ""
     try:
         with st.spinner("Thinking…"):
-            raw = _llm.chat(CONV_SYSTEM, prompt, temperature=0.3, max_tokens=900)
+            import dispatch as _dp
+            raw = _llm.chat(CONV_SYSTEM, prompt, temperature=0.3,
+                            max_tokens=_dp.reply_token_budget(_msg_for_model))
     except Exception as e:
         detail = f"{type(e).__name__}: {e}"
         say("I couldn't reach the language model just now, so I can't work out "
@@ -1314,15 +1320,19 @@ def converse(msg):
             "Space being missing, expired, or rate-limited.")
         return
 
+    import dispatch as _dp
     try:
-        match = re.search(r"\{.*\}", raw, re.DOTALL)
-        data = _json.loads(match.group(0))
-    except Exception as e:
-        say("The model replied, but not in a form I could read. Could you say "
-            "that again?\n\n"
-            f"Technical detail: `{type(e).__name__}: {e}`\n\n"
+        data = _dp.extract_model_json(raw)
+    except _dp.ModelReplyError as e:
+        say("The model replied, but not in a form I could read — "
+            f"{e}. Could you say that again? If you pasted a long list, "
+            "sending it in smaller batches (about 20 ligands at a time) helps.\n\n"
             f"It said: `{(raw or '(empty response)')[:300]}`")
         return
+
+    if _pasted_ligands:
+        data["ligand"] = _pasted_ligands
+        say("  \n".join(_paste_notes))
 
     import dispatch
     # A slot the user asked to abandon must actually go. A model returning null

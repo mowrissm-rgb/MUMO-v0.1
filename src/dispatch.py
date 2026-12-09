@@ -33,7 +33,141 @@ present and the user asked for that action, run it — regardless of what the
 model decided. Asking is only allowed when something is genuinely missing.
 """
 
+import json
 import re
+
+
+# ── reading the model's JSON reply ───────────────────────────────────────────
+# The chat model echoes the user's targets and ligands back inside its JSON. A
+# long pasted list (dozens of compound names) needs more output tokens than the
+# fixed 900 the chat used to allow; the reply was cut off before its closing
+# brace, the old `re.search(...).group(0)` hit None and the user saw a raw
+# "AttributeError: 'NoneType' object has no attribute 'group'".
+
+class ModelReplyError(ValueError):
+    """The model's reply could not be read; the message says why, in plain words."""
+
+
+def reply_token_budget(user_msg, floor=900, ceiling=4096):
+    """Output-token budget for the chat turn, scaled to how much the user pasted.
+
+    The reply repeats the user's lists, so it grows with the message. Names full
+    of digits and punctuation tokenise badly (~2 chars/token) and JSON quoting
+    adds more, hence the generous 0.8 tokens per input character.
+    """
+    return max(floor, min(ceiling, int(len(user_msg or "") * 0.8) + 700))
+
+
+def extract_model_json(raw):
+    """Return the model's JSON reply as a dict, or raise ModelReplyError.
+
+    Deliberately does NOT repair a truncated object: guessing the missing tail
+    would silently drop part of the user's ligand list, which is worse than
+    asking them to resend it in smaller batches.
+    """
+    text = raw or ""
+    start = text.find("{")
+    if start < 0:
+        raise ModelReplyError("the model's reply contained no JSON object")
+    end = text.rfind("}")
+    if end <= start:
+        raise ModelReplyError(
+            "the model's reply was cut off before it finished (output length "
+            "limit) — usually a very long list of targets or ligands")
+    try:
+        data = json.loads(text[start:end + 1])
+    except json.JSONDecodeError as e:
+        raise ModelReplyError(f"the model's reply was not valid JSON ({e.msg})")
+    if not isinstance(data, dict):
+        raise ModelReplyError("the model's reply was JSON but not an object")
+    return data
+
+
+# ── long pasted ligand lists ─────────────────────────────────────────────────
+# A pasted list of dozens of compound names should not travel through the chat
+# model at all: it is asked to echo every name back inside JSON, which is slow,
+# can exceed its output budget, and risks a name being altered on the way. The
+# list is read here, deterministically, and the model only sees a short note.
+
+_LIST_HEADING = re.compile(r"ligands?|compounds?", re.I)
+_LIST_NUMBER = re.compile(r"^\s*\(?\d{1,3}[.)]\s+")
+_TRUNCATED_NAME = re.compile(r"(\u2026|\.\.\.)\s*$")
+# A line that is only one of these is the tail of the name on the line above
+# (a pasted table wraps "...aminoethyl" / "ester" onto two rows).
+_NAME_TAIL_WORDS = {"ester", "acid", "ether", "amide", "alcohol"}
+
+
+def split_pasted_ligands(msg, min_items=8):
+    """Read a long pasted ligand list out of a message.
+
+    Returns (names, msg_for_model, notes). `names` is None when the message has
+    no such list (fewer than `min_items` lines under a heading that mentions
+    ligands/compounds), in which case nothing changes.
+
+    - numbering ("12. ") is stripped, and a name wrapped over two lines is
+      rejoined;
+    - names cut off with an ellipsis are SKIPPED and reported: resolving half a
+      name by fuzzy search could dock a different molecule than the one meant;
+    - exact repeats (case-insensitive) are dropped and reported.
+    `msg_for_model` is everything up to and including the heading plus a short
+    note, so the model still sees the targets and the instruction.
+    """
+    lines = (msg or "").splitlines()
+    start = None
+    for i in range(len(lines) - 1, -1, -1):
+        line = lines[i].strip()
+        if line and len(line) < 80 and _LIST_HEADING.search(line):
+            body = [l for l in lines[i + 1:] if l.strip()]
+            if len(body) >= min_items:
+                start = i
+                break
+    if start is None:
+        return None, msg, []
+
+    raw_items = []
+    for line in lines[start + 1:]:
+        line = line.strip()
+        if not line:
+            continue
+        if line.startswith("\u2726"):          # an assistant reply pasted back in
+            break
+        line = _LIST_NUMBER.sub("", line).strip()
+        # Only a trailing COMMA marks a wrapped name. A trailing hyphen does not:
+        # CAS-style names legitimately end in one ("Propane, 1,1-diethoxy-2-methyl-").
+        if raw_items and (raw_items[-1].endswith(",")
+                          or line.lower() in _NAME_TAIL_WORDS):
+            raw_items[-1] = raw_items[-1] + " " + line
+        else:
+            raw_items.append(line)
+
+    names, seen, cut, dupes = [], set(), [], 0
+    for item in raw_items:
+        if _TRUNCATED_NAME.search(item):
+            cut.append(item)
+            continue
+        key = re.sub(r"\s+", " ", item).lower()
+        if key in seen:
+            dupes += 1
+            continue
+        seen.add(key)
+        names.append(item)
+    if len(names) < min_items:
+        return None, msg, []
+    from ligand_check import PreSplitName
+    names = [PreSplitName(n) for n in names]
+
+    notes = [f"Read **{len(names)} ligand names** from your list."]
+    if cut:
+        notes.append(f"Skipped **{len(cut)}** whose names were cut off with \u201c\u2026\u201d in the paste "
+                     "(paste the full names or SMILES to include them): "
+                     + "; ".join(c[:40] for c in cut[:8]) + ("; \u2026" if len(cut) > 8 else ""))
+    if dupes:
+        notes.append(f"Dropped **{dupes}** exact repeat(s).")
+    msg_for_model = "\n".join(lines[:start + 1]) + (
+        f"\n[{len(names)} ligand names were pasted here. They are handled "
+        "separately: do not repeat them, set \"ligand\" to null.]")
+    return names, msg_for_model, notes
+
 
 # What each action needs before it can run. A tuple of alternatives means "any
 # one of these is enough" — docking works from an explicit target OR a disease

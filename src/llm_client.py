@@ -394,9 +394,20 @@ class LLM:
                                      PROVIDERS.get(self.provider, {}).get("fallbacks", [])
                                      if m != self.model]
             last_429 = None
+            last_empty = None
             for model in models:
                 payload = {"model": model, "temperature": temperature,
                            "max_tokens": max_tokens, "messages": msgs}
+                if self.provider == "groq" and model.startswith("openai/gpt-oss"):
+                    # gpt-oss is a reasoning model: its hidden reasoning is spent
+                    # from the same token budget as the visible answer, so a long
+                    # request (e.g. a pasted list of 60+ compounds) could use the
+                    # whole budget and come back with EMPTY content. Keep the
+                    # reasoning short and leave headroom for the answer. Groq
+                    # accepts low/medium/high here; other models (the Qwen
+                    # fallback) take a different set, so this is gpt-oss only.
+                    payload["reasoning_effort"] = "low"
+                    payload["max_tokens"] = max_tokens + 1024
                 for attempt in range(3):
                     r = requests.post(url, timeout=30,
                                       headers={"Authorization": f"Bearer {self.api_key}"},
@@ -414,10 +425,23 @@ class LLM:
                 if r.status_code == 429:
                     continue                       # try the next, smaller model
                 r.raise_for_status()
+                choice = r.json()["choices"][0]
+                content = (choice.get("message") or {}).get("content") or ""
+                if not content.strip():
+                    # A 200 with no text: the model spent its budget before
+                    # writing an answer. Returning "" let the caller report an
+                    # unreadable reply; try the next model, then say why.
+                    last_empty = choice.get("finish_reason") or "unknown"
+                    continue
                 if model != self.model:
                     self.active_model = model      # so the UI can say which answered
-                return r.json()["choices"][0]["message"]["content"]
+                return content
 
+            if last_empty and not last_429:
+                raise RuntimeError(
+                    "The language model returned an empty reply "
+                    f"(finish_reason={last_empty}). This usually means the request "
+                    "was too large for its output budget — try a shorter list.")
             # every model was rate-limited
             raise RuntimeError(_rate_limit_message(
                 last_429, _retry_after_seconds(last_429) if last_429 else None))
