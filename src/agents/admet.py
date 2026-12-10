@@ -36,54 +36,30 @@ def is_valid_smiles(s):
     return bool(s) and Chem.MolFromSmiles(s) is not None
 
 
-import re as _re
+def resolve_name_to_smiles(name):
+    """Resolve a compound NAME to (smiles, matched_name, note) via PubChem.
 
+    Tries the name as typed first, then the deterministic repairs in
+    chem_names — a GC-MS peak table or a hand-typed CAS name arrives with
+    punctuation PubChem is strict about, and those names were being reported as
+    "not found" when the compound was identified correctly all along.
 
-def _name_candidates(name):
-    """A short, ordered list of name spellings to try against PubChem.
+    Every candidate is an EXACT name lookup, so a hit is always a compound that
+    genuinely bears that name; `note` is non-empty only when the repair could
+    change which molecule is meant (stereochemistry or isotope labelling
+    dropped), so the caller can say so in the label.
 
-    A hand-typed CAS name almost resolves but for punctuation PubChem is strict
-    about: "cholan-24-oic acid,3,12-dioxo-,5 beta-" fails, while the exact
-    "Cholan-24-oic acid, 3,12-dioxo-, (5.beta.)-" resolves. Two fixes cover the
-    common cases:
-      * stereo descriptors: "5 beta" / "5beta" / "(5beta)" -> "(5.beta.)"
-      * a space after a comma that ENDS A WORD, while leaving locant lists like
-        "3,12" (comma between two digits) untouched
-
-    Every candidate is still an EXACT name lookup — so a match is always the
-    compound with that name. PubChem autocomplete is deliberately NOT used: it
-    returned "3-oxo" for a "3,12-dioxo" query in testing, i.e. a plausible but
-    WRONG molecule, and silently docking the wrong compound is worse than
-    saying "not found".
+    Returns (None, None, None) when nothing resolves.
     """
-    seen, out = set(), []
-
-    def add(s):
-        s = (s or "").strip()
-        if s and s not in seen:
-            seen.add(s)
-            out.append(s)
-
-    add(name)
-    stereo = _re.sub(r"\(?\b(\d+)\s*(alpha|beta|gamma|delta)\b\.?\)?",
-                     r"(\1.\2.)", name, flags=_re.I)
-    add(stereo)
-    add(_re.sub(r"(?<=[^\d\s]),(?=\S)", ", ", stereo))
-    add(_re.sub(r"(?<=[^\d\s]),(?=\S)", ", ", name))
-    return out
-
-
-def name_to_smiles(name):
-    """Resolve a drug/compound NAME to a SMILES via PubChem. Returns None if not found.
-
-    Tries the name as given first, then a few careful re-spellings (see
-    _name_candidates) so a hand-typed CAS name with slightly-off punctuation
-    still resolves instead of being reported as "not found". The extra lookups
-    only happen when the first attempt fails, so a clean name still costs one
-    request.
-    """
+    import time as _time
     from public_database import get as database_get
-    for candidate in _name_candidates(name):
+    import chem_names
+
+    for index, (candidate, note) in enumerate(chem_names.candidates(name)):
+        if index:
+            # PubChem asks for at most 5 requests a second. Only the names that
+            # need repairing ever get this far, so the cost is bounded.
+            _time.sleep(0.2)
         url = (f"https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/"
                f"{quote(candidate)}/property/SMILES,IsomericSMILES/JSON")
         try:
@@ -93,10 +69,15 @@ def name_to_smiles(name):
                 smi = (props.get("SMILES") or props.get("IsomericSMILES")
                        or props.get("CanonicalSMILES"))
                 if smi:
-                    return smi
+                    return smi, candidate, note
         except Exception:
             pass
-    return None
+    return None, None, None
+
+
+def name_to_smiles(name):
+    """Resolve a compound NAME to a SMILES via PubChem, or None."""
+    return resolve_name_to_smiles(name)[0]
 
 
 def _synthetic_accessibility(m):
@@ -477,9 +458,15 @@ def resolve_ligand(text):
             return text, name
         formula = formula_of(text)
         return text, (f"unnamed compound ({formula})" if formula else str(text)[:40])
-    smi = name_to_smiles(text)
+    smi, matched, note = resolve_name_to_smiles(text)
     if smi and is_valid_smiles(smi):
-        return smi, text          # keep the friendly name as the label
+        # The label must describe the structure that was actually docked. When
+        # a repair changed which molecule is meant — stereochemistry or an
+        # isotope label dropped — that goes in the label, so a report can never
+        # silently claim the compound as typed.
+        import chem_names
+        account = chem_names.repair_notes(text, matched, note)
+        return smi, (f"{text} ({account})" if account else text)
 
     # Exact lookup failed. Before giving up, ask PubChem what it thinks the
     # user meant — its autocomplete tolerates the misspellings and spacing

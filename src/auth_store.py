@@ -109,7 +109,11 @@ def get_client():
     if "_sb_client" not in st.session_state:
         try:
             st.session_state["_sb_client"] = create_client(
-                url, key, options=ClientOptions(postgrest_client_timeout=10, storage_client_timeout=10))
+                # Long enough to finish uploading a results payload; the UI's
+                # own retry of a failed worker save goes through this client.
+                url, key, options=ClientOptions(
+                    postgrest_client_timeout=SAVE_TIMEOUT_SECONDS,
+                    storage_client_timeout=SAVE_TIMEOUT_SECONDS))
         except Exception:
             st.session_state["_sb_client"] = None
     return st.session_state["_sb_client"]
@@ -128,13 +132,91 @@ def standalone_client():
     if not url or not key:
         return None
     try:
+        # A results payload runs to megabytes, and the 10s default used here
+        # cut the upload off mid-flight on a large screen — the request that
+        # was the run's only durable copy. Reads are unaffected by the longer
+        # ceiling: it bounds a hung request, it does not slow a quick one.
         return create_client(url, key, options=ClientOptions(
-            postgrest_client_timeout=10, storage_client_timeout=10))
+            postgrest_client_timeout=SAVE_TIMEOUT_SECONDS,
+            storage_client_timeout=SAVE_TIMEOUT_SECONDS))
     except Exception:
         return None
 
 
 MAX_STORED_RUNS = 6      # keep the recent history bounded; viz blobs are large
+
+# How large the packed `results` value may get. A stored viz entry carries the
+# cropped complex PDB and the 2D SVG for one ligand-target pair and measures
+# roughly half a megabyte packed, so a 354-pair screen would be a few hundred
+# megabytes — far past what one HTTP round trip will carry. That is how a run
+# that computed perfectly came to be stored nowhere at all: the save was
+# attempted whole, failed, and the only other copy died with the instance.
+#
+# The table and the metadata are kept ALWAYS: they are what the results panel,
+# the CSV and the report's text are built from, and they are small. Only the
+# per-pair viz is rationed, best-ranked pairs first, so a large screen stores
+# its full table plus the 3D poses for the hits anyone will actually open.
+RESULTS_BUDGET_BYTES = 6 * 1024 * 1024
+# One attempt's ceiling. A budgeted payload is a few megabytes and uploads in
+# seconds on a working connection; this only bounds a request that has hung.
+SAVE_TIMEOUT_SECONDS = 60
+# And the ceiling on ALL attempts together. The save runs in the foreground so
+# that a failure can be reported, which means retries are the user waiting:
+# worth a couple of minutes to keep an eight-hour run, not worth six.
+SAVE_DEADLINE_SECONDS = 150
+
+
+def _packed_size(payload):
+    try:
+        return len(_pack_results(payload)["payload"])
+    except Exception:
+        return RESULTS_BUDGET_BYTES + 1   # unmeasurable: treat as over budget
+
+
+def _viz_order(run):
+    """viz keys ordered as the rows are — best-scoring pair first.
+
+    Rows arrive sorted best→worst, and a multi-target run keys viz by
+    "TARGET · ligand" while a single-target run uses the plain ligand name, so
+    both spellings are tried before falling back to the dict's own order.
+    """
+    viz = run.get("viz") or {}
+    ordered, seen = [], set()
+    for row in (run.get("rows") or []):
+        ligand, target = row.get("Ligand"), row.get("Target")
+        for key in (f"{target} · {ligand}", ligand):
+            if key in viz and key not in seen:
+                seen.add(key)
+                ordered.append(key)
+    ordered.extend(key for key in viz if key not in seen)
+    return ordered
+
+
+def fit_to_budget(run, budget=RESULTS_BUDGET_BYTES):
+    """A copy of `run` whose packed size fits `budget`, and a note of what went.
+
+    Returns (run, dropped). Never drops rows or meta — a run always stores its
+    full table — so the worst case is a stored run with no 3D poses rather than
+    a run stored nowhere.
+    """
+    if _packed_size(run) <= budget:
+        return run, 0
+    keys = _viz_order(run)
+    viz = run.get("viz") or {}
+    kept = list(keys)
+    # Halve the retained poses until it fits; a handful of probes beats packing
+    # a few-hundred-megabyte payload once per candidate.
+    while kept:
+        kept = kept[:len(kept) // 2]
+        trial = dict(run, viz={k: viz[k] for k in kept})
+        if _packed_size(trial) <= budget:
+            dropped = len(keys) - len(kept)
+            meta = dict(trial.get("meta") or {})
+            meta["viz_stored"] = {"kept": len(kept), "of": len(keys)}
+            return dict(trial, meta=meta), dropped
+    meta = dict(run.get("meta") or {})
+    meta["viz_stored"] = {"kept": 0, "of": len(keys)}
+    return dict(run, viz={}, meta=meta), len(keys)
 
 
 def _merge_runs(existing, new_run):
@@ -182,15 +264,42 @@ def save_results_with(client, conversation_id, results_summary):
         existing = (cur.data or {}).get("results")
     except Exception:
         existing = None          # first run, or the read failed — still try to write
-    try:
-        response = client.table("conversations").update(
-            {"results": _pack_results(_merge_runs(existing, results_summary))}
-        ).eq("id", conversation_id).execute()
-        if not response.data:
-            return False, 'No authorized conversation row was updated'
-        return True, None
-    except Exception as e:
-        return False, f"{type(e).__name__}: {e}"
+
+    # Trim the per-pair viz until the payload is a size one request can carry.
+    # Without this a big screen produced a payload no round trip would take,
+    # the write failed, and the results existed only on an instance that was
+    # about to be restarted.
+    results_summary, _dropped = fit_to_budget(results_summary)
+    merged = _merge_runs(existing, results_summary)
+    # Older runs in the same conversation are trimmed too, newest kept intact,
+    # so history cannot push a fresh result back over the limit.
+    while _packed_size(merged) > RESULTS_BUDGET_BYTES and len(merged.get("runs") or []) > 1:
+        runs = list(merged["runs"])
+        merged = {"runs": runs[:-1]}
+
+    import time
+    packed = _pack_results(merged)
+    deadline = time.monotonic() + SAVE_DEADLINE_SECONDS
+    error = None
+    for attempt in range(3):
+        try:
+            response = client.table("conversations").update(
+                {"results": packed}).eq("id", conversation_id).execute()
+            if not response.data:
+                # Not transient: the row is missing or this user cannot write
+                # it. Retrying would only make the user wait.
+                return False, 'No authorized conversation row was updated'
+            return True, None
+        except Exception as e:
+            error = f"{type(e).__name__}: {e}"
+            # A dropped connection or a timeout is the common failure for a
+            # payload this size and is worth another try: this is the only
+            # path that keeps a result once the browser session has gone.
+            pause = 2 ** attempt
+            if attempt == 2 or time.monotonic() + pause >= deadline:
+                break
+            time.sleep(pause)
+    return False, error
 
 
 def save_results_async(client, conversation_id, summary, on_complete=None):

@@ -91,7 +91,20 @@ def normalize_name(name):
         return ""
     s = re.sub(r"\s+", " ", str(name)).strip()
     s = _LIST_MARKER_RE.sub("", s).strip()
+    s = _trailing_emphasis(s)
     return s.strip(",;").strip()
+
+
+# Markdown emphasis a chat round-trip left on the name. A CAS stereo descriptor
+# uses single asterisks inside the name ("[R-[R*,R*-(E)]]"), and rendering that
+# as markdown moved them to the end: the name came back as "[R-[R, R-(E)]]-**"
+# and was looked up with the asterisks still attached. Only a run at the very
+# end is removed, so the descriptor's own asterisks survive.
+_TRAILING_EMPHASIS_RE = re.compile(r"(?<=[^\s*])\*{2,}\s*$")
+
+
+def _trailing_emphasis(s):
+    return _TRAILING_EMPHASIS_RE.sub("", s).strip()
 
 
 def looks_truncated(name):
@@ -107,6 +120,27 @@ def looks_truncated(name):
     if s.endswith((",", "(")):
         return True
     return bool(re.search(r"(?:^|[\s-])\w*oic$", s, re.I))
+
+
+# A name carrying the app's own "this text was shortened" marker, or a trailing
+# ellipsis. Either means the name reaching us is only part of one, so looking it
+# up could resolve a DIFFERENT compound that happens to match the fragment —
+# "Silicic acid, diethyl bis(trimethylsily …[trimmed]" is not a molecule.
+_CUT_MARKER_RE = re.compile(r"\[trimmed\]|…|\.\.\.\s*$", re.I)
+
+
+def is_cut_off(name):
+    """True if the name visibly lost characters before it got here."""
+    return bool(name) and bool(_CUT_MARKER_RE.search(str(name)))
+
+
+def cut_off(name):
+    """A rejection for a name that arrived already shortened."""
+    clean = normalize_name(name)
+    return _reject(clean, None, "truncated",
+                   f"**{clean}** reached me already shortened, so I didn't look it up — "
+                   f"a part-name can match a different compound. Paste the full name "
+                   f"(or its SMILES) and I'll dock it.")
 
 
 def _reject(name, smiles, code, reason):
