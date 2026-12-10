@@ -265,7 +265,15 @@ def prepare_docking(tgt, ligands, vina, data_dir, venv_dir, status=lambda m: Non
     extracted = extract_identity(original_pdb_text, chains=identity['chains'])
     for field in ('accession', 'species'):
         if identity.get(field) and extracted.get(field) and identity[field] != extracted[field]:
-            raise ValueError(f'Provided target {field} disagrees with source structure metadata')
+            # Named in full, because the opaque version of this message told the
+            # user only that a target "couldn't be prepared" and left no way to
+            # see which structure had been picked or what it actually was.
+            raise ValueError(
+                f'Provided target {field} disagrees with source structure metadata: '
+                f'asked for {identity[field]!r} but {tgt.get("pdb_id") or "the structure file"} '
+                f'chain(s) {",".join(identity.get("chains") or []) or "?"} '
+                f'are {extracted[field]!r}. Give a PDB ID for this protein, or '
+                f'attach its structure file, and it will be docked against that.')
         # Missing/ambiguous file identity is never made a hit by a display label.
         identity[field] = extracted.get(field)
     target_meta.update({k: identity.get(k) for k in ('accession', 'species', 'chains')})

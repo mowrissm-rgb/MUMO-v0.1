@@ -193,6 +193,32 @@ def _pdb_target_model(text, chains):
     return '\n'.join(selected) + '\nEND\n', model_id or '1'
 
 
+def _chain_identity_conflicts(pdb_text, chains, acc):
+    """True if the selected chains' own headers name a DIFFERENT protein.
+
+    UniProt's PDB cross-references give a chain letter per entry, but in a
+    complex or a fusion that letter can belong to a partner protein, and this
+    function picked whichever entry downloaded first. The pipeline then refused
+    the structure outright — "Provided target accession disagrees with source
+    structure metadata" — and the whole target was dropped from the run. That
+    is how BPTF produced no results at all.
+
+    Checking here instead lets the next linked structure be tried, so the
+    target is docked against a structure that really is the requested protein.
+    An entry whose headers carry no usable accession is NOT a conflict: it
+    cannot contradict anything, and the pipeline accepts it on the same basis.
+    """
+    try:
+        from protein_identity import extract_identity
+        found = extract_identity(pdb_text, chains=chains)
+    except Exception:
+        return False
+    accessions = found.get('accessions') or []
+    if not accessions:
+        return False
+    return acc not in accessions
+
+
 def download_linked_pdb(acc, out_dir):
     """Try experimental structures explicitly linked to this UniProt accession.
 
@@ -209,7 +235,10 @@ def download_linked_pdb(acc, out_dir):
     entry.raise_for_status()
     links = [x for x in entry.json().get('uniProtKBCrossReferences', []) if x.get('database') == 'PDB']
     errors = []
-    for link in links[:8]:
+    # Entries whose chain turns out to be a different protein are now skipped
+    # rather than returned, so the list needs enough depth to still find a
+    # usable structure after a few misses.
+    for link in links[:16]:
         pdb_id = str(link.get('id', '')).upper()
         props = {p.get('key'): p.get('value', '') for p in link.get('properties', [])}
         groups = re.findall(r'(?:^|,\s*)([A-Za-z0-9](?:/[A-Za-z0-9])*)=([0-9]+)-([0-9]+)', props.get('Chains', ''))
@@ -222,12 +251,22 @@ def download_linked_pdb(acc, out_dir):
         path = Path(out_dir) / f'PDB_{acc}_{pdb_id}_{"_".join(selected_chains)}.pdb'
         cached = _cached_structure(path, acc, 'RCSB PDB')
         if cached:
+            if _chain_identity_conflicts(Path(cached).read_text(encoding='utf-8'),
+                                         selected_chains, acc):
+                errors.append(f'{pdb_id}: chain {chain} is a different protein')
+                continue
             return cached, pdb_id, chain
         url = f'https://files.rcsb.org/download/{pdb_id}.pdb'
         try:
             response = database_get(url, timeout=45)
             response.raise_for_status()
             text, model_id = _pdb_target_model(response.content.decode('utf-8'), selected_chains)
+            # Verified BEFORE it is cached and returned, so a mismatched entry
+            # costs one download and the next linked structure gets a turn,
+            # instead of the target failing to prepare later on.
+            if _chain_identity_conflicts(text, selected_chains, acc):
+                errors.append(f'{pdb_id}: chain {chain} is a different protein')
+                continue
             _save_structure(path, text.encode(), acc, 'RCSB PDB', url, pdb_id=pdb_id, chain=chain, model_id=model_id)
             return str(path), pdb_id, chain
         except (requests.RequestException, ValueError, UnicodeError) as exc:

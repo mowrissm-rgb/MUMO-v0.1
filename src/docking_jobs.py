@@ -229,8 +229,23 @@ def _start_locked(job_id, spec, jobs_dir=None, python_exe=None, runner=None, ext
     os.makedirs(jd, exist_ok=True)
     spec = dict(spec, generation=str(uuid.uuid4()))
     _write_json(os.path.join(jd, "spec.json"), spec)
-    # clear any stale result from a previous run of this id
-    for stale in ("result.json", "checkpoint.json", "persist.json", "worker_persist.json", "reuse_choice.json"):
+    # A finished run's output is MOVED ASIDE, not deleted. A job is keyed on the
+    # conversation, so asking for a second screen in the same conversation used
+    # to delete the first one's result.json outright — and if its history save
+    # had not gone through, that was the last copy in existence. Keeping it
+    # under .previous costs one file and makes the loss recoverable; the stale
+    # bookkeeping flags below have no value once a new run starts, so they go.
+    for finished in ("result.json", "checkpoint.json"):
+        current = os.path.join(jd, finished)
+        if os.path.exists(current):
+            try:
+                os.replace(current, os.path.join(jd, finished + ".previous"))
+            except OSError:
+                try:
+                    os.remove(current)
+                except OSError:
+                    pass
+    for stale in ("persist.json", "worker_persist.json", "reuse_choice.json"):
         try:
             os.remove(os.path.join(jd, stale))
         except OSError:
@@ -309,6 +324,22 @@ def read_checkpoint(job_id, jobs_dir=None):
     """Completed pairs from an interrupted run, explicitly marked partial."""
     jobs_dir = jobs_dir or default_jobs_dir()
     return _read_json(os.path.join(job_dir(jobs_dir, job_id), 'checkpoint.json'))
+
+
+def read_previous_result(job_id, jobs_dir=None):
+    """The result of the run BEFORE the current one, or None.
+
+    Starting a second screen in the same conversation moves the earlier run's
+    output aside rather than deleting it (see _start_locked), so a finished run
+    whose history save did not go through can still be recovered.
+    """
+    jobs_dir = jobs_dir or default_jobs_dir()
+    jd = job_dir(jobs_dir, job_id)
+    for name in ('result.json.previous', 'checkpoint.json.previous'):
+        found = _read_json(os.path.join(jd, name))
+        if found:
+            return found
+    return None
 
 
 def read_reuse_choice(jd, generation, owner_id):

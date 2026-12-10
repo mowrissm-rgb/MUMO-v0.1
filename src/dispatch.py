@@ -96,6 +96,28 @@ _TRUNCATED_NAME = re.compile(r"(\u2026|\.\.\.)\s*$")
 # (a pasted table wraps "...aminoethyl" / "ester" onto two rows).
 _NAME_TAIL_WORDS = {"ester", "acid", "ether", "amide", "alcohol"}
 
+# A von Baeyer ring name wrapped mid-name: "7,9-di-tert-butyl-1-oxaspiro (4,5)"
+# on one row and "deca-6,9-diene-2,8-dione" on the next. Deliberately narrow \u2014
+# it keys on the ring-size bracket the first row ENDS with, because plenty of
+# real names legitimately start lowercase ("n-nonadecanol-1", "p-Cyanophenyl",
+# "trans-4,4'-Dimethoxy\u2026") and must not be glued onto the row above.
+_RING_WRAP = re.compile(r"(?:spiro|bicyclo|tricyclo)\s*[\(\[][\d\s,\.]+[\)\]]\s*$", re.I)
+
+# A trailing line that is the user's instruction, not a compound: "dock them
+# now", "run them all". Read as a ligand, one of these became "I couldn't find
+# a structure for dock them now in PubChem".
+#
+# The word boundary after each verb is what makes this safe on a peak table:
+# "dodecane", "gossypol", "showdomycin" and "sendanin" all continue the word,
+# so none of them matches. Only applied to the last few lines, and only to
+# lines of two or more words, so a one-word compound can never be dropped.
+_INSTRUCTION_LINE = re.compile(
+    r"^(?:ok(?:ay)?|now|and|so|please|pls|kindly|then|just)?[\s,]*"
+    r"(?:dock|run|screen|analy[sz]e|calculate|predict|generate|make|give|show|"
+    r"send|do|go|start|proceed|continue|use|report|list)\b",
+    re.I)
+_MAX_TRAILING_INSTRUCTIONS = 3
+
 
 def split_pasted_ligands(msg, min_items=8):
     """Read a long pasted ligand list out of a message.
@@ -135,10 +157,20 @@ def split_pasted_ligands(msg, min_items=8):
         # Only a trailing COMMA marks a wrapped name. A trailing hyphen does not:
         # CAS-style names legitimately end in one ("Propane, 1,1-diethoxy-2-methyl-").
         if raw_items and (raw_items[-1].endswith(",")
-                          or line.lower() in _NAME_TAIL_WORDS):
+                          or line.lower() in _NAME_TAIL_WORDS
+                          or (_RING_WRAP.search(raw_items[-1]) and line[:1].islower())):
             raw_items[-1] = raw_items[-1] + " " + line
         else:
             raw_items.append(line)
+
+    # Drop the user's own closing instruction ("dock them now"), which sits
+    # after the list and is not a compound. Only from the end, so a real name
+    # in the body of the list is untouchable.
+    dropped_instructions = []
+    while (raw_items and len(dropped_instructions) < _MAX_TRAILING_INSTRUCTIONS
+           and len(raw_items[-1].split()) >= 2
+           and _INSTRUCTION_LINE.match(raw_items[-1])):
+        dropped_instructions.append(raw_items.pop())
 
     names, seen, cut, dupes = [], set(), [], 0
     for item in raw_items:
@@ -166,6 +198,10 @@ def split_pasted_ligands(msg, min_items=8):
     msg_for_model = "\n".join(lines[:start + 1]) + (
         f"\n[{len(names)} ligand names were pasted here. They are handled "
         "separately: do not repeat them, set \"ligand\" to null.]")
+    # The closing instruction is what the user actually asked for, so it goes
+    # back to the model even though it is kept out of the ligand list.
+    for instruction in reversed(dropped_instructions):
+        msg_for_model += "\n" + instruction
     return names, msg_for_model, notes
 
 
@@ -590,6 +626,84 @@ def unsupported_request(text):
         if any(re.search(r"\b" + re.escape(cue), s) for cue in cues):
             return message
     return ""
+
+
+# Asking to SEE results already computed — show / open / reload them, find the
+# report, the 2D or 3D images, or the Word document. These must be answered from
+# what the app actually holds, never by the model: it has no way to open the
+# panel or rebuild a report, and asked to, it claimed it had ("I've re-loaded
+# the docking results, you should now see them in the right-hand panel") while
+# the panel stayed empty, and wrote a 354-row table of invented affinities.
+_SHOW_VERB = (r"\b(show|give|get|send|open|display|bring|fetch|retrieve|"
+              r"re-?load|reload|refresh|re-?run the report|download)\b")
+_SHOW_OBJECT = (r"\b(results?|report|table|panel|csv|docx?|word (?:doc|document|file)|"
+                r"2-?d|3-?d|image|images|picture|pictures|diagram|diagrams|write-?up|pose)\b")
+_MISSING_PANEL = (r"\b(can'?t|cannot|unable to|not able to|don'?t|do not)\b[^.]{0,30}"
+                  r"\b(see|find|view|open|access)\b|\bwhere (?:is|are|can i find)\b")
+# An explanation request stays with the model: it can read real numbers and
+# teach from them, which is a different question from "put them on screen".
+_EXPLAIN_VERB = (r"\b(explain|interpret|what do(?:es)? (?:this|these|that)|"
+                 r"meaning|means|why is|is (?:this|that) (?:good|bad|strong|weak)|"
+                 r"which (?:ligand|one|target) is|compare|summari[sz]e)\b")
+
+
+# The header of a RESULTS table: it names the things docked (a ligand/target
+# column) AND a measured quantity (affinity/score). Both are required, so a
+# teaching table like "| Score | Meaning |" is left alone — only a table that
+# presents per-compound results is caught.
+_RESULT_SUBJECT = re.compile(r"ligand|compound|molecule|target|gene|protein", re.I)
+_RESULT_MEASURE = re.compile(r"affinit|kcal|score|Δ\s*g|delta\s*g|binding|rmsd|"
+                             r"interaction", re.I)
+
+
+def strip_invented_results(reply):
+    """Remove any per-compound results table the model wrote.
+
+    Returns (reply, removed). Docking numbers come from the pipeline and are
+    shown in the results panel; a table the model composes looks identical to a
+    real one and cannot be trusted. Measured: asked for "the full report", the
+    model produced a 354-row table of affinities it had invented, including
+    scores for a target whose structure had failed to prepare, and a reader had
+    no way to tell it apart from output.
+
+    Only the table is removed. Surrounding prose is kept, because an
+    explanation of real results is the model's job.
+    """
+    text = str(reply or "")
+    if "|" not in text:
+        return text, False
+    lines = text.split("\n")
+    keep, removed, index = [], False, 0
+    while index < len(lines):
+        if lines[index].count("|") >= 2:
+            end = index
+            while end < len(lines) and lines[end].count("|") >= 2:
+                end += 1
+            header = lines[index]
+            if (end - index) >= 2 and _RESULT_SUBJECT.search(header) and \
+                    _RESULT_MEASURE.search(header):
+                removed = True
+                index = end
+                continue
+        keep.append(lines[index])
+        index += 1
+    cleaned = re.sub(r"\n{3,}", "\n\n", "\n".join(keep)).strip()
+    return cleaned, removed
+
+
+def wants_stored_results(text):
+    """True if the user is asking to SEE results/reports this app already has.
+
+    Deliberately narrow: it must name something displayable AND either ask for
+    it to be shown or say it cannot be seen. An explanation request is excluded
+    so teaching still reaches the model.
+    """
+    s = _norm(text).lower()
+    if not s or re.search(_EXPLAIN_VERB, s):
+        return False
+    if not re.search(_SHOW_OBJECT, s):
+        return False
+    return bool(re.search(_SHOW_VERB, s) or re.search(_MISSING_PANEL, s))
 
 
 def gap_prompt(action, convo):

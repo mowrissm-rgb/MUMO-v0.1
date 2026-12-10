@@ -819,6 +819,27 @@ CONV_SYSTEM = (
     "one of those, say plainly that it isn't available and what you can do instead — "
     "NEVER promise a run you cannot perform. Explaining these topics is always fine; "
     "it is only claiming to RUN them that is wrong.\n"
+    "• NEVER PRODUCE RESULTS YOURSELF. Affinities, scores, rankings, interaction "
+    "counts and RMSD values come from an actual run and are shown in the results "
+    "panel — never from you. Do NOT write a table of ligands with scores, do NOT "
+    "fill in a number you were not given, do NOT estimate or extrapolate one, and "
+    "do NOT report a result for a target or ligand that is not in the results "
+    "below. If something has not been computed, say exactly that. A table you "
+    "composed is indistinguishable from a real one, so inventing one is the most "
+    "damaging thing you can do to a researcher's work.\n"
+    "• NEVER CLAIM TO HAVE CHANGED THE SCREEN OR SENT ANYTHING. You cannot open, "
+    "reload, refresh, re-display or attach anything, you cannot email or upload a "
+    "file, and you cannot stop a running job. Never say 'I have reloaded the "
+    "results', 'they are now in the right-hand panel', 'I've attached the CSV', "
+    "'all calculations have been halted' or 'use the + button to download' — the + "
+    "button is for the user to ATTACH files to you, not a download. If asked to "
+    "show, reload or send results, the app answers that itself; you will not be "
+    "asked.\n"
+    "• THE FULL REPORT DOES EXIST — never say you cannot make one. The results "
+    "panel has 'Generate full report (.docx)', which builds a Word document with "
+    "the write-up, the ranked table and a 2D interaction diagram plus 3D pose for "
+    "every ligand; beside it are 'Download structures (.zip)' (poses as "
+    "PDB/SDF/MOL2) and 'Download CSV'. Point the user at those controls.\n"
     "• Choose ACTION each turn:\n"
     "   - 'dock'    : you have a target OR disease and the user wants to run it.\n"
     "   - 'analyze' : the user only wants a molecule's drug-likeness / ADMET / toxicity, no docking.\n"
@@ -1112,6 +1133,12 @@ def _resolve_ligands(lig, announce=True):
         if verdict:
             rejected.append(verdict)
             continue
+        # A name that arrived already shortened is NOT looked up: a
+        # fragment can match a different compound, and docking the wrong
+        # molecule under the user's label is worse than saying so.
+        if lc.is_cut_off(x):
+            rejected.append(lc.cut_off(x))
+            continue
         name = lc.normalize_name(x)
         smi, label = resolve_ligand(name)
         if not smi:
@@ -1288,6 +1315,13 @@ def converse(msg):
             say(_no)
             return
 
+    # Showing results already computed is the app's job, not the model's: it
+    # cannot open the panel or rebuild a report, and asked to, it claimed it
+    # had and invented the numbers. Answered here from real state instead.
+    if dispatch.wants_stored_results(msg):
+        _show_stored_results(msg)
+        return
+
     # ── LLM-driven turn (full context: known slots + latest results + history) ──
     known = {k: c.get(k) for k in ("disease", "target", "ligand", "tier")}
     # A long pasted ligand list is read here, in code, and never sent through the
@@ -1373,7 +1407,17 @@ def converse(msg):
             c["ligand"] = _ref
             c.pop("ligand_objs", None)
 
-    say(data.get("reply") or "Okay.")
+    # A results table the model composed is indistinguishable from a real one
+    # and its numbers are invented, so it never reaches the user. The prose
+    # around it stays: explaining real results IS the model's job.
+    _reply, _invented = dispatch.strip_invented_results(data.get('reply') or '')
+    if _invented:
+        _reply = (_reply + "\n\nI have left out the table that was in that reply: "
+                  "docking numbers come from the run itself, not from me, and I "
+                  "will not show you scores I did not compute. The real table is "
+                  "in the results panel, with **Download CSV** and **Generate "
+                  "full report (.docx)** beside it.").strip()
+    say(_reply or "Okay.")
 
     # ── decide what actually runs ──────────────────────────────────────────
     # The model proposes; `dispatch` disposes. It is a pure, unit-tested module
@@ -1919,6 +1963,63 @@ def _run_to_results(run):
         return None
 
 
+def _show_stored_results(msg):
+    """Answer a "show me the results" request from what this app really holds.
+
+    The model cannot open the panel or rebuild a report, but asked to, it said
+    it had - "I've re-loaded the docking results, you should now see them in the
+    right-hand panel" - while the panel stayed empty, and it answered a request
+    for the full report with a 354-row table of affinities it invented. So these
+    requests never reach it: either there are results here and the panel opens
+    on them, or there are none and this says so plainly.
+    """
+    import docking_jobs as jobs
+    wants_report = bool(re.search(
+        r"\b(report|docx?|word|write-?up|2-?d|3-?d|image|picture|diagram|structure|pose)\b",
+        msg or "", re.I))
+    if not ss.results:
+        for index, run in enumerate(ss.get("stored_runs") or []):
+            restored = _run_to_results(run)
+            if restored:
+                ss.results, ss.run_index = restored, index
+                break
+    if not ss.results:
+        job_id = ss.get("job_id") or ss.active_conversation_id or ss.get("anon_job_id")
+        state = (jobs.read_status(job_id) or {}) if job_id else {}
+        if state.get("status") == "running":
+            say("That run is still going, so there is nothing to show yet. Its "
+                "progress is above, and the results open here by themselves when "
+                "it finishes.")
+            return
+        recovered = _run_to_results(jobs.read_previous_result(job_id)) if job_id else None
+        if recovered:
+            ss.results, ss.run_index = recovered, 0
+            ss.panel_open = True
+            say("I found an earlier run in this conversation that a later run had "
+                "replaced, and opened it in the panel. Please take a copy now with "
+                "**Download CSV** and **Generate full report (.docx)**: this one is "
+                "held on the server only, so it does not survive a restart.")
+            return
+        say("I have no docking results stored for this conversation, so there is "
+            "nothing I can put in the panel — and I would rather say that than "
+            "show you numbers I made up. If a run finished earlier and the app "
+            "restarted before its results were saved, they are gone and the run "
+            "has to be done again. Starting it is one message: say which targets "
+            "and ligands you want.")
+        return
+    ss.panel_open = True
+    lines = ["Your results are in the panel on the right — I have opened it."]
+    if wants_report:
+        lines.append(
+            "For the Word document, use **Generate full report (.docx)** in that "
+            "panel and then **Download report (.docx)**: it carries the write-up, "
+            "the ranked table and a 2D interaction diagram and 3D pose for every "
+            "ligand. **Download structures (.zip)** gives the poses as PDB/SDF/MOL2 "
+            "for Discovery Studio or PyMOL, and **Download CSV** gives the table "
+            "on its own.")
+    say("\n\n".join(lines))
+
+
 def _run_label(run, i):
     """Short label for a stored run, for the panel's run picker."""
     meta = run.get("meta") or {}
@@ -1985,12 +2086,27 @@ def _apply_result(result, persist=True):
                       + list(ss.get("stored_runs") or []))[:6]
     ss.run_index = 0
     if persist and ss.active_conversation_id:
+        # Saved in the foreground, and a failure is SAID. This used to be a
+        # background call wrapped in `except: pass`, so a run that reached no
+        # history looked indistinguishable from one that did - and when the
+        # instance restarted, the results were simply gone. The payload is
+        # bounded by auth_store.fit_to_budget, so this is seconds in the
+        # normal case.
         try:
-            authdb.save_results_async(authdb.get_client(), ss.active_conversation_id,
-                {"gene": meta.get("gene"), "rows": result["rows"], 'run_id': result.get('run_id'),
-                 "meta": meta, "viz": result.get("viz") or {}})
-        except Exception:
-            pass
+            with st.spinner('Saving these results to your history…'):
+                _saved, _save_error = authdb.save_results_with(
+                    authdb.get_client(), ss.active_conversation_id,
+                    {"gene": meta.get("gene"), "rows": result["rows"],
+                     'run_id': result.get('run_id'),
+                     "meta": meta, "viz": result.get("viz") or {}})
+        except Exception as exc:
+            _saved, _save_error = False, f'{type(exc).__name__}: {exc}'
+        if not _saved:
+            say('**These results are not saved to your history.** They are on '
+                'screen now, but if this app restarts they are gone and the run '
+                'has to be done again — so please use **Download CSV** and '
+                '**Generate full report (.docx)** in the panel now.\n\n'
+                f'Reason: `{str(_save_error)[:300]}`')
     say(result["say_text"])
     ss.convo = {}   # reset for the next, independent request
     if result.get('partial'):
@@ -2291,21 +2407,33 @@ def _render_job_progress():
         if result.get('ok') and ss.active_conversation_id and st_.get('persisted') is not True:
             # A detached worker has no user session. Retry using this user's
             # authenticated client, not an elevated/service-role key.
+            #
+            # Done in the foreground, with the outcome reported, because the
+            # background version could not report: it wrote its answer to a
+            # file the poller never read again, so a run that reached no
+            # history said nothing and looked saved. The payload is bounded by
+            # auth_store.fit_to_budget, so this is seconds in the normal case,
+            # and this is the LAST chance to keep the run.
             jd = jobs.job_dir(jobs.default_jobs_dir(), job_id)
-            def stored(saved, error):
-                if (jobs._read_json(os.path.join(jd, 'status.json')) or {}).get('run_id') == result.get('run_id'):
-                    jobs._write_json(os.path.join(jd, 'persist.json'),
-                                     {'persisted': saved, 'persist_error': error})
-            authdb.save_results_async(authdb.get_client(), ss.active_conversation_id,
-                {'gene': result.get('meta', {}).get('gene'), 'run_id': result.get('run_id'),
-                 'rows': result['rows'], 'meta': result.get('meta') or {},
-                 'viz': result.get('viz') or {}}, stored)
+            with st.spinner('Saving these results to your history…'):
+                saved, save_error = authdb.save_results_with(
+                    authdb.get_client(), ss.active_conversation_id,
+                    {'gene': result.get('meta', {}).get('gene'), 'run_id': result.get('run_id'),
+                     'rows': result['rows'], 'meta': result.get('meta') or {},
+                     'viz': result.get('viz') or {}})
+            if (jobs._read_json(os.path.join(jd, 'status.json')) or {}).get('run_id') == result.get('run_id'):
+                jobs._write_json(os.path.join(jd, 'persist.json'),
+                                 {'persisted': saved, 'persist_error': save_error})
+            if not saved:
+                # Never let this pass quietly: the instance can restart at any
+                # time and take the only remaining copy with it.
+                say('**These results are not saved to your history.** They are on '
+                    'screen now, but if this app restarts they are gone and the run '
+                    'has to be done again — so please use **Download CSV** and '
+                    '**Generate full report (.docx)** in the panel now.\n\n'
+                    f'Reason: `{str(save_error)[:300]}`')
         jobs.mark_consumed(job_id)
         ss.job_id = None
-        if st_.get("persisted") is False:
-            # computed fine but never reached their history — say so plainly
-            say("The results are ready. History saving is being retried in the background; "
-                "download the report and structure ZIP to keep your own copy.")
         st.rerun()
         return True
 
@@ -3075,6 +3203,17 @@ def render_results():
                         f"({'validated' if val['passed'] else '>2 Å'})")
         if bits:
             st.caption("Method: " + " · ".join(bits))
+        # A screen too large to store every pose keeps its whole table and the
+        # poses for the best-scoring pairs (see auth_store.fit_to_budget). Say
+        # so, rather than let a reopened conversation look as though the 3D
+        # views for the weaker pairs had silently gone missing.
+        _stored = (meta.get("viz_stored") or {})
+        if _stored.get("of") and _stored.get("kept", 0) < _stored["of"]:
+            st.caption(
+                f"3D poses and 2D diagrams are stored for the {_stored['kept']} "
+                f"best-scoring of {_stored['of']} pairs — the table above is "
+                f"complete. Use **Download structures (.zip)** while this run is "
+                f"open to keep the poses for the rest.")
 
         # size to the real row count (35px/row + header) instead of a fixed
         # 200px, which left blank empty rows padded in below short results
