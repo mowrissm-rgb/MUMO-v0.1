@@ -1,0 +1,30 @@
+{
+  "created_utc": "20261208T132125Z",
+  "git": {
+    "branch": "fix/pose-hbond-recall",
+    "commit": "2dc812aaf24c702f7f9923c767835925788bc126",
+    "dirty_files": [
+      "?? validation/_run_poseheldout.log",
+      "?? validation/_sel_pose.log"
+    ],
+    "protocol_tag": "validation-protocol-v1.7"
+  },
+  "manifest": {
+    "path": "validation\\manifests\\poseheldout.json",
+    "sha256": "70aa9e0568d18d8300e485778bfcec6bfab545ec175488efe7302a678e4d2d39"
+  },
+  "packages": {
+    "pandas": "3.0.3",
+    "python-docx": "1.2.0",
+    "rdkit": "2025.9.6",
+    "requests": "2.34.2"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "protocol": {
+    "path": "validation/PROTOCOL.md",
+    "sha256": "7359f5da095a205151d37e60c09aaaf493d256a84c83874080c3521e69765774"
+  },
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "seeds": "none: checks are deterministic given the recorded inputs",
+  "wall_seconds": 3446.98
+}

@@ -1,0 +1,66 @@
+{
+  "all_criteria_passed": false,
+  "counts": {
+    "ERROR": 0,
+    "FAIL": 19,
+    "INCONCLUSIVE": 0,
+    "PASS": 1
+  },
+  "criteria": [
+    {
+      "description": "ligand chosen equals the expected ligand in at least 80% of complexes",
+      "id": "PD1",
+      "passed": false,
+      "value": "9/20"
+    },
+    {
+      "description": "redocking success (RMSD < 2.0 A and expected ligand) rate >= 0.5",
+      "id": "PD2",
+      "passed": false,
+      "value": "1/20 = 0.05 (Wilson 95% CI 0.01-0.24)"
+    }
+  ],
+  "extras": {
+    "cpu_count": 16,
+    "not_tested": [
+      "reproducibility",
+      "replica bookkeeping",
+      "fault handling",
+      "scoring power",
+      "screening power"
+    ],
+    "settings": {
+      "exhaustiveness": 16,
+      "n_replicas": 3,
+      "seed": 42
+    },
+    "strata_n_chose_right_docked_ok": {
+      "cofactor_like": [
+        6,
+        3,
+        0
+      ],
+      "drug_like": [
+        14,
+        6,
+        1
+      ]
+    },
+    "vina_sha256": "b5a23b226ee5dc1b028df04082d13a7b0e5b9b12b988bbcf9498cb351e20b38f",
+    "vina_version": "1.2.5",
+    "wrong_ligand_chosen": [
+      "5CCC: chose NAP, expected DDF",
+      "3B1P: chose ADP, expected NOS",
+      "3ONB: chose NAP, expected LDT",
+      "4X5J: chose NAP, expected FOL",
+      "4GAB: chose NAP, expected FID",
+      "5TIY: chose A3P, expected OAQ",
+      "4IXG: chose NDP, expected IXG",
+      "4S35: chose TMP, expected ACP",
+      "4RZQ: chose ADP, expected Y7Y"
+    ]
+  },
+  "n_items": 20,
+  "protocol_version": "1.7",
+  "workflow": "Pose held-out"
+}
