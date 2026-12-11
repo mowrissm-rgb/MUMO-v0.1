@@ -1,0 +1,64 @@
+{
+  "all_criteria_passed": true,
+  "counts": {
+    "ERROR": 0,
+    "FAIL": 6,
+    "INCONCLUSIVE": 0,
+    "PASS": 24
+  },
+  "criteria": [
+    {
+      "description": "ligand chosen equals the expected ligand in at least 80% of complexes",
+      "id": "LC1",
+      "passed": true,
+      "value": "24/30 = 0.80 (Wilson 95% CI 0.63-0.90)"
+    },
+    {
+      "description": "the validation path and the grid-box path name the same ligand in every complex",
+      "id": "LC2",
+      "passed": true,
+      "value": "30/30"
+    }
+  ],
+  "extras": {
+    "not_tested": [
+      "docking and redocking (heme receptor handling is separate)",
+      "complexes without a second large hetero group",
+      "covalent ligands",
+      "structures with no co-crystal ligand"
+    ],
+    "strata_n_chose_right": {
+      "all": [
+        30,
+        24
+      ],
+      "cofactor_decoy_present": [
+        15,
+        12
+      ],
+      "expected_cofactor_like": [
+        4,
+        2
+      ],
+      "expected_drug_like": [
+        26,
+        22
+      ],
+      "no_cofactor_decoy": [
+        15,
+        12
+      ]
+    },
+    "wrong_ligand_chosen": [
+      "4FH2: chose MA4, expected 0RN",
+      "4EC0: chose 7PQ, expected GSH",
+      "1E2F: chose TMP, expected ANP",
+      "4KM0: chose ATR, expected CP6",
+      "1R66: chose TYD, expected NAD",
+      "2G72: chose F21, expected SAM"
+    ]
+  },
+  "n_items": 30,
+  "protocol_version": "1.8",
+  "workflow": "Pose ligand choice held-out"
+}
