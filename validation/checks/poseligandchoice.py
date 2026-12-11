@@ -52,8 +52,8 @@ def run(manifest, ctx):
     n = len(manifest['complexes'])
     lo, hi = wilson(right, n)
     criteria = [
-        {'id': 'LC1', 'description': f"ligand chosen equals the expected ligand in at least {manifest['min_choice_rate']:.0%} of complexes",
-         'passed': right / n >= manifest['min_choice_rate'],
+        {'id': 'LC1', 'description': f"ligand chosen equals the expected ligand in at least {manifest['min_ligand_choice_rate']:.0%} of complexes",
+         'passed': right / n >= manifest['min_ligand_choice_rate'],
          'value': f'{right}/{n} = {right / n:.2f} (Wilson 95% CI {lo:.2f}-{hi:.2f})'},
         {'id': 'LC2', 'description': 'the validation path and the grid-box path name the same ligand in every complex',
          'passed': agree == n, 'value': f'{agree}/{n}'},
