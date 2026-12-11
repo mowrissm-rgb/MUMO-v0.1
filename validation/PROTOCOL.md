@@ -678,3 +678,25 @@ Observations afterwards, descriptive and not tested by this protocol. (1) **All 
 
 **Consequence.** The registered result of record is a fail on both checks. The code is not changed here; any change to the ligand rule (for example excluding nucleotide cofactors, or choosing the ligand by a different criterion) or to receptor preparation for heme proteins needs a new fresh set under a new protocol version.
 
+
+## Version 2.0: Pharmacophore agent (auto_pharmacophore), held-out test
+
+Frozen before any run on the held-out set. Code: repository `mumo-pharmacophore-corrected`, commit `4187616`, tag `validation-protocol-v2.0`; the runner is `validation_v2/run_heldout.py`, the frozen ligand list `validation_v2/heldout_ligands.smi` (SHA-256 begins 185241c56c6fa5f1) and a copy of this manifest `validation_v2/pocketheldout_manifest.json`. The agent is run through its own package and CDPKit environment (CDPKit is LGPL-2.1; it is not wired into the MUMO chat).
+
+**Why.** The package finds pockets and builds a pharmacophore from an empty pocket without a reference ligand. Until now it was calibrated on three targets (1EVE, 1IEP, 4AWN) that it was built on, with no pre-registration, and its separate frozen ERK2 pilot (a different, ligand-based track) failed its criteria (average precision 0.45 against 0.92 for a similarity baseline). This version measures the blind package on complexes it never saw.
+
+**Development state at freezing (disclosed).** Before this protocol two code changes were made on those three targets. (1) H-bond features had been labelled with the receptor atom's own role, the opposite of the ligand-side role the model needs (the frozen ERK2 model labels Lys52 and the Met106 backbone N-H as acceptor features); they are now complementary. Earlier statements that the matching engine and H-bond features were "not in question" were made with inverted labels. (2) Backbone N-H and C=O features and an optional deepest-point anchor were added. Result on the three targets (`docs/DEVELOPMENT_CALIBRATION_2026-12.md`): 1EVE matches 17 of 51 compounds including donepezil (ranked below 7 others), the deepest-point anchor gives 0 matches and is not the default, and 1IEP (imatinib) gets no match in any configuration. A smoke test of the runner on 1EVE and 1IEP only (no held-out complex) gave own-ligand AUC 0.28 and 0.50. Nothing was tuned on these results.
+
+**Held-out set.** The 40 complexes of protocol v1.4 (`manifests/pocketheldout.json`); their selection rule and the examination of that set by the Atlas detector are described there. The pharmacophore pocket detector has never been run on them, and none of the three development targets is among them.
+
+**Method.** For each complex: the protein ATOM records of the first chain, blind pocket detection with default parameters (pockets ranked largest first), the top-ranked pocket, models built as in the shipped pipeline (a default and a donor-relaxed variant, centroid focus, backbone on), and a screen of the 40 held-out ligands (the target's own ligand and 39 ligands of the other complexes as cross-target decoys, SMILES from the RCSB chemical-component dictionary through MUMO's own lookup). The crystal ligand is used only to score. A compound counts as matched if either variant matches it; matched compounds outrank unmatched ones and are ordered by best score.
+
+**Checks.** PP1: the top pocket's centre lies within 4.0 angstrom of the ligand heavy-atom centroid for at least 50% of complexes (the metric and floor of v1.4, so the Atlas detector's 13 of 40 is comparable). PP2: strictly more successes than the protein-centroid baseline. PP3: a pocket is returned for at least 90% of complexes. PP4: retrieval, the mean over complexes of the AUC of the own ligand among the 40 (ties count half), with a paired bootstrap 95% interval (2,000 resamples over complexes, seed 20261211) whose lower bound exceeds 0.5.
+
+**Counting.** An error in any step counts as AUC 0.5 and as a failure for PP1 to PP3 for that complex. A complex with no pocket counts as a failure of PP1 and PP3 and AUC 0.5. No complex is replaced and the floors are not re-tuned.
+
+**Recorded, no pass/fail.** Wilson 95% interval of PP1; top-3 success; nearest-point success (more lenient and favoured by large pockets); the AUC of two size baselines (ranking by heavy-atom count, larger first and smaller first); how many own ligands were matched at all; every distance; the Atlas detector's 13 of 40.
+
+**Commitments.** The result is recorded here and in `RESULTS.md` whatever it is. No code is changed to rescue a floor on this set; any later change needs a fresh set under a new version.
+
+**Known limits.** Cross-target decoys are real ligands, not property-matched decoys: size and polarity differences can be exploited, which the size baselines expose. Only the top pocket is used. Complexes are single-chain, single-ligand, high-resolution structures. The library is 40 compounds, so one target's AUC takes only 40 distinct values. Metal sites, backbone-driven binding (kinase hinge) and covalent ligands are known weak spots of the package and are not excluded.

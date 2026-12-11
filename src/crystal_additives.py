@@ -21,3 +21,30 @@ NOT_LIGAND = frozenset({
     # membrane lipids, fatty acids and detergents
     "CLR", "OLC", "OLA", "OLB", "PLM", "MYR", "STE", "BOG", "LMT", "DDM", "LDA",
 })
+
+# Coenzymes, nucleotides and their analogues. They are real ligands (a structure can be solved
+# with only NAD in it), but when a structure also holds a drug-like group, the drug is the
+# ligand: the cofactor is usually bigger, so "largest group" picked it (protocol v1.7: 9 of 20
+# held-out complexes). Chosen from general knowledge of common coenzyme codes, not from a failure list.
+COFACTORS = frozenset({
+    "ATP", "ADP", "AMP", "ANP", "ACP", "APC", "AGS", "GTP", "GDP", "GMP", "GNP", "GCP", "GSP",
+    "UTP", "UDP", "UMP", "UPG", "UD1", "CTP", "CDP", "CMP", "TTP", "TDP", "TMP",
+    "NAD", "NAP", "NDP", "NAI", "NDC", "NAJ", "NMN", "FAD", "FMN", "COA", "ACO", "SAM", "SAH",
+    "TPP", "PLP", "PMP", "A3P", "PAP",
+})
+
+MIN_LIGAND_ATOMS = 6
+
+
+def pick_ligand_key(groups):
+    """Key of the hetero group that is 'the' ligand, or None.
+
+    groups maps (resname, chain, resnum) to a sized collection of its atoms. A non-cofactor group of
+    at least MIN_LIGAND_ATOMS atoms wins (the largest of them); otherwise the largest group of any
+    kind. Ties keep first-seen order, as max() does.
+    """
+    if not groups:
+        return None
+    drugs = {k: v for k, v in groups.items() if k[0] not in COFACTORS and len(v) >= MIN_LIGAND_ATOMS}
+    pool = drugs or groups
+    return max(pool.items(), key=lambda kv: len(kv[1]))[0]

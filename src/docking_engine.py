@@ -831,6 +831,27 @@ def reliability_assessment(res, validation=None):
     return {"reliability": score, "reason": "; ".join(factors) or "single run — limited signals"}
 
 
+def choose_native_ligand(raw_pdb_path):
+    """(resname, HETATM lines) of the co-crystal ligand of a raw PDB file, or None.
+
+    The same choice the grid box makes (crystal_additives.pick_ligand_key): additives are ignored, a
+    non-cofactor group wins over a cofactor, and the group needs at least 6 atoms.
+    """
+    from crystal_additives import NOT_LIGAND as NOT_LIG, pick_ligand_key
+    groups = {}
+    with open(raw_pdb_path) as f:
+        for ln in f:
+            if ln.startswith("HETATM"):
+                resn = ln[17:20].strip()
+                if resn in NOT_LIG:
+                    continue
+                groups.setdefault((resn, ln[21], ln[22:26].strip()), []).append(ln)
+    key = pick_ligand_key(groups)
+    if key is None or len(groups[key]) < 6:
+        return None
+    return key[0], groups[key]
+
+
 def validate_native_redock(raw_pdb_path, receptor_pdbqt, vina, center, size, data_dir,
                            exhaustiveness=16, seed=42, n_replicas=3):
     """
@@ -848,20 +869,10 @@ def validate_native_redock(raw_pdb_path, receptor_pdbqt, vina, center, size, dat
         from rdkit.Chem import AllChem, rdMolAlign
         from meeko import PDBQTMolecule, RDKitMolCreate
 
-        from crystal_additives import NOT_LIGAND as NOT_LIG
-        groups = {}
-        with open(raw_pdb_path) as f:
-            for ln in f:
-                if ln.startswith("HETATM"):
-                    resn = ln[17:20].strip()
-                    if resn in NOT_LIG:
-                        continue
-                    groups.setdefault((resn, ln[21], ln[22:26].strip()), []).append(ln)
-        if not groups:
+        chosen = choose_native_ligand(raw_pdb_path)
+        if chosen is None:
             return None
-        (resn, _, _), lines = max(groups.items(), key=lambda kv: len(kv[1]))
-        if len(lines) < 6:
-            return None
+        resn, lines = chosen
 
         native_block = "".join(lines)
 

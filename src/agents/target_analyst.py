@@ -383,7 +383,7 @@ def detect_pockets(all_atoms, spacing=1.8, burial_R=10.0, burial_min=0.66,
 
 
 # Things in a PDB that are NOT the drug: water, ions, common crystallisation junk.
-from crystal_additives import NOT_LIGAND as _NOT_LIGAND
+from crystal_additives import NOT_LIGAND as _NOT_LIGAND, pick_ligand_key as _pick_ligand_key
 
 
 def auto_grid_from_pdb(pdb_path, padding=5.0, min_size=16.0, max_size=22.0):
@@ -412,8 +412,9 @@ def auto_grid_from_pdb(pdb_path, padding=5.0, min_size=16.0, max_size=22.0):
                         het_groups.setdefault(key, []).append(xyz)
 
     if het_groups:
-        # biggest hetero group = the bound ligand (most reliable box)
-        (resn, _, _), atoms = max(het_groups.items(), key=lambda kv: len(kv[1]))
+        # biggest non-cofactor hetero group = the bound ligand (most reliable box)
+        key = _pick_ligand_key(het_groups)
+        resn, atoms = key[0], het_groups[key]
         center, size = _box_from_points(atoms, padding, min_size, max_size)
         return center, size, f"co-crystal ligand '{resn}' ({len(atoms)} atoms)"
 
