@@ -14,6 +14,9 @@ NOT_LIGAND = frozenset({
     # crystallisation additives and buffers
     "GOL", "EDO", "PEG", "PGE", "P6G", "1PE", "PG4", "12P", "DMS", "BU1", "ACM",
     "TRS", "MES", "EPE", "CIT", "TAR", "MLI",
+    # polyethylene glycols of other lengths, and pyrophosphate (protocol v1.7: 15P and POP were chosen as ligands)
+    "15P", "PE3", "PE4", "PE5", "PE6", "PE7", "PE8", "PEU", "2PE", "PG0", "PG5", "PG6", "1PG", "P33",
+    "PGO", "XPE", "POP", "PPI",
     # prosthetic groups are not co-crystal inhibitors
     "HEM", "HEA", "HEC",
     # glycans

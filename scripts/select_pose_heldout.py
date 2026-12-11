@@ -4,6 +4,7 @@ The rule is fixed in validation/PROTOCOL.md v1.7. This script only selects; it n
 The expected ligand of an entry is decided here from the RCSB chemical-component NAME with the
 keyword rule below, not from MUMO's own exclusion list (src/crystal_additives.py).
 """
+import argparse
 import json
 import random
 import re
@@ -21,6 +22,7 @@ except ImportError:
     pass
 
 SEED, N_TARGET, MIN_HEAVY, MAX_HEAVY = 20261108, 20, 15, 45
+V18_TIGHTENED = False  # protocol v1.8 only: whole-word 'acetate' and 'mes' (v1.7 matched inside 'diacetate')
 NOT_DRUG_WORDS = re.compile(
     r'heme|haem|porphyrin|cholesterol|oleic|oleoyl|palmit|myrist|stear|lauric|fatty|lipid|phosphatidyl|'
     r'glycero|detergent|octyl|nonyl|decyl|dodecyl|undecyl|maltoside|glucoside|glucosamine|mannose|'
@@ -28,6 +30,8 @@ NOT_DRUG_WORDS = re.compile(
     r'acetate|formate|buffer|hepes|mes|tris|cacodyl|glycerol|ethanediol|dimethyl sulfoxide|butanediol|'
     r'pentaethylene|hexaethylene|tetraethylene|triethylene|diethylene|piperazine|ethanesulfon|morpholin', re.I)
 DEVELOPMENT = {c['pdb'] for c in json.loads((ROOT / 'validation/manifests/pose.json').read_text())['complexes']}
+COFACTOR_NAME = re.compile(r'nucleotide|adenosine|adenylate|guanosine|uridine|cytidine|thymidine|flavin|coenzyme|'
+                           r'nicotinamide|diphospho|triphospho|phosphonic acid', re.I)
 BASE = json.loads((ROOT / 'validation/manifests/interactionsheldout.json').read_text())['selection']['query']
 
 
@@ -74,6 +78,14 @@ AMINO = {'ALA', 'ARG', 'ASN', 'ASP', 'CYS', 'GLN', 'GLU', 'GLY', 'HIS', 'ILE', '
 
 
 def main():
+    global SEED, N_TARGET, NOT_DRUG_WORDS, DEVELOPMENT
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--v18', action='store_true', help='protocol v1.8: new seed, 30 entries, v1.7 set also excluded')
+    args = ap.parse_args()
+    if args.v18:
+        SEED, N_TARGET = 20261211, 30
+        NOT_DRUG_WORDS = re.compile(NOT_DRUG_WORDS.pattern.replace('acetate', r'\bacetate\b').replace('|mes|', r'|\bmes\b|'), re.I)
+        DEVELOPMENT = DEVELOPMENT | {c['pdb'] for c in json.loads((ROOT / 'validation/manifests/poseheldout.json').read_text())['complexes']}
     query = make_query()
     hits = requests.post('https://search.rcsb.org/rcsbsearch/v2/query', json=query, timeout=120).json()
     ids = sorted(h['identifier'] for h in hits['result_set'])
@@ -113,8 +125,8 @@ def main():
             if covalent_to_protein(text, d['code']):
                 skipped.append((pdb, f"{d['code']} is covalently bound"))
                 continue
-            chosen.append({'pdb': pdb, 'ligand': d['code'], 'ligand_name': d['name'], 'heavy_atoms': d['heavy_atoms'],
-                           'other_large_groups': [{'code': c['code'], 'name': c['name'], 'heavy_atoms': c['heavy_atoms']}
+            chosen.append({'pdb': pdb, 'ligand': d['code'], 'ligand_name': d['name'], 'expected_cofactor_like': bool(COFACTOR_NAME.search(d['name'])), 'heavy_atoms': d['heavy_atoms'],
+                           'other_large_groups': [{'code': c['code'], 'name': c['name'], 'heavy_atoms': c['heavy_atoms'], 'cofactor_like': bool(COFACTOR_NAME.search(c['name']))}
                                                   for c in candidates if c is not d]})
         except Exception as exc:  # an entry that cannot be described is skipped before anything is run
             skipped.append((pdb, f'{type(exc).__name__}'))
@@ -125,8 +137,8 @@ def main():
         if len(chosen) == N_TARGET:
             break
     manifest = {
-        'workflow': 'Pose held-out',
-        'protocol_version': '1.7',
+        'workflow': 'Pose ligand choice held-out' if args.v18 else 'Pose held-out',
+        'protocol_version': '1.8' if args.v18 else '1.7',
         'source': 'RCSB PDB entries chosen by a fixed query and a seeded sample (see PROTOCOL.md v1.7); RCSB chemical component dictionary for ligand SMILES and names',
         'licence': 'CC0 (PDB, RCSB chemical component dictionary)',
         'selection': {'seed': SEED, 'query_hits': len(ids), 'query': query, 'skipped_before_selection': skipped},
@@ -136,7 +148,7 @@ def main():
         'min_success_rate': 0.5, 'min_ligand_choice_rate': 0.8,
         'complexes': chosen,
     }
-    out = ROOT / 'validation/manifests/poseheldout.json'
+    out = ROOT / ('validation/manifests/poseligandchoice.json' if args.v18 else 'validation/manifests/poseheldout.json')
     out.write_text(json.dumps(manifest, indent=1))
     print('chosen', len(chosen), 'skipped', len(skipped), '->', out)
     for c in chosen:

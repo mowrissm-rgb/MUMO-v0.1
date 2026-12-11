@@ -1,0 +1,3239 @@
+{
+ "workflow": "Pose ligand choice held-out",
+ "protocol_version": "1.8",
+ "source": "RCSB PDB entries chosen by a fixed query and a seeded sample (see PROTOCOL.md v1.7); RCSB chemical component dictionary for ligand SMILES and names",
+ "licence": "CC0 (PDB, RCSB chemical component dictionary)",
+ "selection": {
+  "seed": 20261211,
+  "query_hits": 22026,
+  "query": {
+   "query": {
+    "type": "group",
+    "logical_operator": "and",
+    "nodes": [
+     {
+      "type": "terminal",
+      "service": "text",
+      "parameters": {
+       "attribute": "exptl.method",
+       "operator": "exact_match",
+       "value": "X-RAY DIFFRACTION"
+      }
+     },
+     {
+      "type": "terminal",
+      "service": "text",
+      "parameters": {
+       "attribute": "rcsb_entry_info.resolution_combined",
+       "operator": "less_or_equal",
+       "value": 2.0
+      }
+     },
+     {
+      "type": "terminal",
+      "service": "text",
+      "parameters": {
+       "attribute": "rcsb_entry_info.polymer_entity_count",
+       "operator": "equals",
+       "value": 1
+      }
+     },
+     {
+      "type": "terminal",
+      "service": "text",
+      "parameters": {
+       "attribute": "rcsb_entry_info.nonpolymer_entity_count",
+       "operator": "range",
+       "value": {
+        "from": 2,
+        "to": 5,
+        "include_lower": true,
+        "include_upper": true
+       }
+      }
+     },
+     {
+      "type": "terminal",
+      "service": "text",
+      "parameters": {
+       "attribute": "rcsb_entry_info.deposited_polymer_monomer_count",
+       "operator": "range",
+       "value": {
+        "from": 150,
+        "to": 600,
+        "include_lower": true,
+        "include_upper": true
+       }
+      }
+     },
+     {
+      "type": "terminal",
+      "service": "text",
+      "parameters": {
+       "attribute": "rcsb_accession_info.initial_release_date",
+       "operator": "less",
+       "value": "2020-01-01"
+      }
+     }
+    ]
+   },
+   "return_type": "entry",
+   "request_options": {
+    "return_all_hits": true
+   }
+  },
+  "skipped_before_selection": [
+   [
+    "4QBH",
+    "0 drug-like candidates"
+   ],
+   [
+    "3LIA",
+    "0 drug-like candidates"
+   ],
+   [
+    "3WYW",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1GMR",
+    "0 drug-like candidates"
+   ],
+   [
+    "5JH3",
+    "0 drug-like candidates"
+   ],
+   [
+    "5BZQ",
+    "0 drug-like candidates"
+   ],
+   [
+    "1WZF",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4L0J",
+    "0 drug-like candidates"
+   ],
+   [
+    "3I10",
+    "0 drug-like candidates"
+   ],
+   [
+    "6JXF",
+    "0 drug-like candidates"
+   ],
+   [
+    "5B7F",
+    "0 drug-like candidates"
+   ],
+   [
+    "1MFU",
+    "0 drug-like candidates"
+   ],
+   [
+    "5ICM",
+    "3 drug-like candidates"
+   ],
+   [
+    "5UT1",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3GU7",
+    "0 drug-like candidates"
+   ],
+   [
+    "5JVI",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5NLQ",
+    "0 drug-like candidates"
+   ],
+   [
+    "5ZLJ",
+    "0 drug-like candidates"
+   ],
+   [
+    "4CRG",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4X3M",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4ZAY",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4ITS",
+    "0 drug-like candidates"
+   ],
+   [
+    "5A5I",
+    "0 drug-like candidates"
+   ],
+   [
+    "5PR5",
+    "0 drug-like candidates"
+   ],
+   [
+    "5L09",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4C1G",
+    "0 drug-like candidates"
+   ],
+   [
+    "5ACG",
+    "0 drug-like candidates"
+   ],
+   [
+    "6CU6",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1OS1",
+    "0 drug-like candidates"
+   ],
+   [
+    "3T9Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "4FRB",
+    "0 drug-like candidates"
+   ],
+   [
+    "1L7M",
+    "0 drug-like candidates"
+   ],
+   [
+    "3EK3",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4FGK",
+    "2 drug-like candidates"
+   ],
+   [
+    "4MWO",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5F33",
+    "0 drug-like candidates"
+   ],
+   [
+    "3NNB",
+    "0 drug-like candidates"
+   ],
+   [
+    "4EW1",
+    "0 drug-like candidates"
+   ],
+   [
+    "5PZE",
+    "0 drug-like candidates"
+   ],
+   [
+    "3G3K",
+    "0 drug-like candidates"
+   ],
+   [
+    "2IZS",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4YIJ",
+    "0 drug-like candidates"
+   ],
+   [
+    "3HDF",
+    "0 drug-like candidates"
+   ],
+   [
+    "5E5E",
+    "0 drug-like candidates"
+   ],
+   [
+    "3UAN",
+    "0 drug-like candidates"
+   ],
+   [
+    "1XSO",
+    "0 drug-like candidates"
+   ],
+   [
+    "4ZEJ",
+    "0 drug-like candidates"
+   ],
+   [
+    "4U23",
+    "2 drug-like candidates"
+   ],
+   [
+    "2JAR",
+    "0 drug-like candidates"
+   ],
+   [
+    "1SX2",
+    "0 drug-like candidates"
+   ],
+   [
+    "4KWH",
+    "0 drug-like candidates"
+   ],
+   [
+    "1DQY",
+    "0 drug-like candidates"
+   ],
+   [
+    "3M2I",
+    "0 drug-like candidates"
+   ],
+   [
+    "3ZY4",
+    "0 drug-like candidates"
+   ],
+   [
+    "6GCX",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2XCJ",
+    "0 drug-like candidates"
+   ],
+   [
+    "4HY5",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3PUI",
+    "0 drug-like candidates"
+   ],
+   [
+    "4WUY",
+    "2 drug-like candidates"
+   ],
+   [
+    "4M5V",
+    "0 drug-like candidates"
+   ],
+   [
+    "6AP9",
+    "2 drug-like candidates"
+   ],
+   [
+    "5CG5",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3ZOE",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1KGQ",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4ZZ9",
+    "0 drug-like candidates"
+   ],
+   [
+    "3ZJ0",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3I5C",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3RF0",
+    "0 drug-like candidates"
+   ],
+   [
+    "2RJ8",
+    "0 drug-like candidates"
+   ],
+   [
+    "4A44",
+    "0 drug-like candidates"
+   ],
+   [
+    "1G45",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6IA3",
+    "0 drug-like candidates"
+   ],
+   [
+    "1MLQ",
+    "0 drug-like candidates"
+   ],
+   [
+    "6F9O",
+    "0 drug-like candidates"
+   ],
+   [
+    "2CZ8",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1N08",
+    "0 drug-like candidates"
+   ],
+   [
+    "4IAU",
+    "0 drug-like candidates"
+   ],
+   [
+    "1PHF",
+    "0 drug-like candidates"
+   ],
+   [
+    "3PU9",
+    "0 drug-like candidates"
+   ],
+   [
+    "4YVY",
+    "0 drug-like candidates"
+   ],
+   [
+    "2ACS",
+    "0 drug-like candidates"
+   ],
+   [
+    "5CF9",
+    "0 drug-like candidates"
+   ],
+   [
+    "6AG9",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4KLW",
+    "0 drug-like candidates"
+   ],
+   [
+    "6SKR",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3AFV",
+    "0 drug-like candidates"
+   ],
+   [
+    "1Z1S",
+    "0 drug-like candidates"
+   ],
+   [
+    "6E5Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "1NH8",
+    "0 drug-like candidates"
+   ],
+   [
+    "3PIT",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3C11",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4KUA",
+    "0 drug-like candidates"
+   ],
+   [
+    "2NN5",
+    "0 drug-like candidates"
+   ],
+   [
+    "1DD6",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1ZHJ",
+    "0 drug-like candidates"
+   ],
+   [
+    "1TEF",
+    "0 drug-like candidates"
+   ],
+   [
+    "3P2H",
+    "2 drug-like candidates"
+   ],
+   [
+    "2IX9",
+    "0 drug-like candidates"
+   ],
+   [
+    "4Q78",
+    "2 drug-like candidates"
+   ],
+   [
+    "6IL9",
+    "0 drug-like candidates"
+   ],
+   [
+    "4PQ7",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1R6L",
+    "0 drug-like candidates"
+   ],
+   [
+    "2E6Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "6MJK",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6G9H",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6APG",
+    "0 drug-like candidates"
+   ],
+   [
+    "4I0Z",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1IF8",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1MBO",
+    "0 drug-like candidates"
+   ],
+   [
+    "1I05",
+    "0 drug-like candidates"
+   ],
+   [
+    "4XTQ",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1J17",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2OFE",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6FHV",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4N9S",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5CFV",
+    "0 drug-like candidates"
+   ],
+   [
+    "6AIY",
+    "0 drug-like candidates"
+   ],
+   [
+    "2JFN",
+    "0 drug-like candidates"
+   ],
+   [
+    "4BAZ",
+    "0 drug-like candidates"
+   ],
+   [
+    "2EJ1",
+    "0 drug-like candidates"
+   ],
+   [
+    "1D3N",
+    "0 drug-like candidates"
+   ],
+   [
+    "1SO4",
+    "0 drug-like candidates"
+   ],
+   [
+    "5LUI",
+    "0 drug-like candidates"
+   ],
+   [
+    "2SPL",
+    "0 drug-like candidates"
+   ],
+   [
+    "2BJB",
+    "0 drug-like candidates"
+   ],
+   [
+    "4EKS",
+    "0 drug-like candidates"
+   ],
+   [
+    "6A00",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1OCY",
+    "0 drug-like candidates"
+   ],
+   [
+    "2P3K",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3C81",
+    "0 drug-like candidates"
+   ],
+   [
+    "3WWD",
+    "0 drug-like candidates"
+   ],
+   [
+    "6TMN",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5XWK",
+    "0 drug-like candidates"
+   ],
+   [
+    "2FXF",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3FEK",
+    "0 drug-like candidates"
+   ],
+   [
+    "1FR9",
+    "0 drug-like candidates"
+   ],
+   [
+    "3OW5",
+    "0 drug-like candidates"
+   ],
+   [
+    "6GNA",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1IY7",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3F0P",
+    "0 drug-like candidates"
+   ],
+   [
+    "1O83",
+    "0 drug-like candidates"
+   ],
+   [
+    "4HO4",
+    "2 drug-like candidates"
+   ],
+   [
+    "4HEI",
+    "0 drug-like candidates"
+   ],
+   [
+    "5QRL",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2O5B",
+    "0 drug-like candidates"
+   ],
+   [
+    "3EH9",
+    "0 drug-like candidates"
+   ],
+   [
+    "1G67",
+    "0 drug-like candidates"
+   ],
+   [
+    "5M7Q",
+    "0 drug-like candidates"
+   ],
+   [
+    "5YR6",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5U3Y",
+    "2 drug-like candidates"
+   ],
+   [
+    "2B0M",
+    "2 drug-like candidates"
+   ],
+   [
+    "4ILZ",
+    "0 drug-like candidates"
+   ],
+   [
+    "5GZA",
+    "0 drug-like candidates"
+   ],
+   [
+    "5AH6",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1KZM",
+    "0 drug-like candidates"
+   ],
+   [
+    "5T79",
+    "0 drug-like candidates"
+   ],
+   [
+    "5MWO",
+    "0 drug-like candidates"
+   ],
+   [
+    "2OFR",
+    "0 drug-like candidates"
+   ],
+   [
+    "6GBY",
+    "0 drug-like candidates"
+   ],
+   [
+    "2IS7",
+    "0 drug-like candidates"
+   ],
+   [
+    "4PXY",
+    "0 drug-like candidates"
+   ],
+   [
+    "1RQJ",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1E71",
+    "0 drug-like candidates"
+   ],
+   [
+    "4EAA",
+    "2 drug-like candidates"
+   ],
+   [
+    "6FTE",
+    "0 drug-like candidates"
+   ],
+   [
+    "6MLG",
+    "0 drug-like candidates"
+   ],
+   [
+    "5CTM",
+    "0 drug-like candidates"
+   ],
+   [
+    "6NJW",
+    "0 drug-like candidates"
+   ],
+   [
+    "5PPY",
+    "0 drug-like candidates"
+   ],
+   [
+    "1W4W",
+    "0 drug-like candidates"
+   ],
+   [
+    "5CND",
+    "0 drug-like candidates"
+   ],
+   [
+    "4JUA",
+    "0 drug-like candidates"
+   ],
+   [
+    "5QFJ",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4WQ3",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2GKM",
+    "0 drug-like candidates"
+   ],
+   [
+    "4LFV",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4AC1",
+    "0 drug-like candidates"
+   ],
+   [
+    "5NAJ",
+    "2 drug-like candidates"
+   ],
+   [
+    "5A6Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "5IF9",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4DWX",
+    "0 drug-like candidates"
+   ],
+   [
+    "2RCA",
+    "0 drug-like candidates"
+   ],
+   [
+    "3V7N",
+    "0 drug-like candidates"
+   ],
+   [
+    "5YR5",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5QI0",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2YVG",
+    "2 drug-like candidates"
+   ],
+   [
+    "1HXN",
+    "0 drug-like candidates"
+   ],
+   [
+    "3WY6",
+    "0 drug-like candidates"
+   ],
+   [
+    "4X7Y",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1TY9",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4Y9B",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1F57",
+    "0 drug-like candidates"
+   ],
+   [
+    "1TLD",
+    "0 drug-like candidates"
+   ],
+   [
+    "2RHY",
+    "0 drug-like candidates"
+   ],
+   [
+    "3N1D",
+    "0 drug-like candidates"
+   ],
+   [
+    "4GMI",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6Q11",
+    "0 drug-like candidates"
+   ],
+   [
+    "4HB9",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3D1X",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4Q14",
+    "0 drug-like candidates"
+   ],
+   [
+    "1ZN7",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3QIZ",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2Y8D",
+    "0 drug-like candidates"
+   ],
+   [
+    "1HV7",
+    "0 drug-like candidates"
+   ],
+   [
+    "4C6B",
+    "0 drug-like candidates"
+   ],
+   [
+    "2BGM",
+    "2 drug-like candidates"
+   ],
+   [
+    "1NV4",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1ZEF",
+    "0 drug-like candidates"
+   ],
+   [
+    "2DD7",
+    "0 drug-like candidates"
+   ],
+   [
+    "4KD1",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2QOC",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4JKD",
+    "0 drug-like candidates"
+   ],
+   [
+    "3UY7",
+    "0 drug-like candidates"
+   ],
+   [
+    "1WPV",
+    "0 drug-like candidates"
+   ],
+   [
+    "6EBE",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4QC4",
+    "0 drug-like candidates"
+   ],
+   [
+    "5TNX",
+    "0 drug-like candidates"
+   ],
+   [
+    "1NHS",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3K0V",
+    "0 drug-like candidates"
+   ],
+   [
+    "5EPE",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4IO7",
+    "0 drug-like candidates"
+   ],
+   [
+    "3UDY",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4S2D",
+    "0 drug-like candidates"
+   ],
+   [
+    "4XN0",
+    "0 drug-like candidates"
+   ],
+   [
+    "2XHD",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6OIN",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1ODO",
+    "0 drug-like candidates"
+   ],
+   [
+    "3W4O",
+    "0 drug-like candidates"
+   ],
+   [
+    "5C36",
+    "0 drug-like candidates"
+   ],
+   [
+    "4P6P",
+    "0 drug-like candidates"
+   ],
+   [
+    "3RNL",
+    "0 drug-like candidates"
+   ],
+   [
+    "4Z8Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "6CJL",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4OCK",
+    "2 drug-like candidates"
+   ],
+   [
+    "5PVO",
+    "0 drug-like candidates"
+   ],
+   [
+    "5TKS",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3PCZ",
+    "0 drug-like candidates"
+   ],
+   [
+    "4ZQO",
+    "2 drug-like candidates"
+   ],
+   [
+    "5AZQ",
+    "2 drug-like candidates"
+   ],
+   [
+    "5G27",
+    "0 drug-like candidates"
+   ],
+   [
+    "5JIJ",
+    "0 drug-like candidates"
+   ],
+   [
+    "3PKL",
+    "0 drug-like candidates"
+   ],
+   [
+    "3DJK",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6NP4",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5EZG",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1HUG",
+    "0 drug-like candidates"
+   ],
+   [
+    "4AYR",
+    "0 drug-like candidates"
+   ],
+   [
+    "5LVM",
+    "0 drug-like candidates"
+   ],
+   [
+    "1XP0",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2VIQ",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6GBB",
+    "0 drug-like candidates"
+   ],
+   [
+    "5QPC",
+    "0 drug-like candidates"
+   ],
+   [
+    "2MGI",
+    "0 drug-like candidates"
+   ],
+   [
+    "6DVO",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3A85",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3LAG",
+    "0 drug-like candidates"
+   ],
+   [
+    "1SPE",
+    "0 drug-like candidates"
+   ],
+   [
+    "2ZZ2",
+    "0 drug-like candidates"
+   ],
+   [
+    "1T0A",
+    "0 drug-like candidates"
+   ],
+   [
+    "3M26",
+    "0 drug-like candidates"
+   ],
+   [
+    "3BQY",
+    "0 drug-like candidates"
+   ],
+   [
+    "1VXB",
+    "0 drug-like candidates"
+   ],
+   [
+    "1JX6",
+    "0 drug-like candidates"
+   ],
+   [
+    "4NLR",
+    "0 drug-like candidates"
+   ],
+   [
+    "5W7D",
+    "0 drug-like candidates"
+   ],
+   [
+    "6MZ1",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3JSA",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4WF4",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6ASE",
+    "0 drug-like candidates"
+   ],
+   [
+    "6EV4",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6CI2",
+    "0 drug-like candidates"
+   ],
+   [
+    "3FPK",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3DMV",
+    "0 drug-like candidates"
+   ],
+   [
+    "5KTN",
+    "0 drug-like candidates"
+   ],
+   [
+    "4L9W",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1V2U",
+    "0 drug-like candidates"
+   ],
+   [
+    "6FAM",
+    "0 drug-like candidates"
+   ],
+   [
+    "5QDE",
+    "0 drug-like candidates"
+   ],
+   [
+    "6R56",
+    "0 drug-like candidates"
+   ],
+   [
+    "1GT3",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1QV0",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4YE3",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3O2A",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5X7J",
+    "0 drug-like candidates"
+   ],
+   [
+    "5LQM",
+    "0 drug-like candidates"
+   ],
+   [
+    "3SZZ",
+    "0 drug-like candidates"
+   ],
+   [
+    "5PSK",
+    "0 drug-like candidates"
+   ],
+   [
+    "2AV0",
+    "0 drug-like candidates"
+   ],
+   [
+    "1AG9",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1OBN",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5N3S",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1QJ4",
+    "0 drug-like candidates"
+   ],
+   [
+    "4CNC",
+    "0 drug-like candidates"
+   ],
+   [
+    "5MG0",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5NIM",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6KO8",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2BDC",
+    "0 drug-like candidates"
+   ],
+   [
+    "5D7R",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1F9T",
+    "0 drug-like candidates"
+   ],
+   [
+    "4JJA",
+    "0 drug-like candidates"
+   ],
+   [
+    "3RJN",
+    "0 drug-like candidates"
+   ],
+   [
+    "1L76",
+    "0 drug-like candidates"
+   ],
+   [
+    "1JP4",
+    "0 drug-like candidates"
+   ],
+   [
+    "1EJ2",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4RCF",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "110M",
+    "0 drug-like candidates"
+   ],
+   [
+    "5B6Q",
+    "0 drug-like candidates"
+   ],
+   [
+    "2DXX",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3G1P",
+    "0 drug-like candidates"
+   ],
+   [
+    "4IAX",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2GEW",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1HJ9",
+    "0 drug-like candidates"
+   ],
+   [
+    "2CPU",
+    "0 drug-like candidates"
+   ],
+   [
+    "1YJ3",
+    "0 drug-like candidates"
+   ],
+   [
+    "1FR4",
+    "0 drug-like candidates"
+   ],
+   [
+    "5PTH",
+    "0 drug-like candidates"
+   ],
+   [
+    "5N3I",
+    "0 drug-like candidates"
+   ],
+   [
+    "4J5J",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4V1H",
+    "0 drug-like candidates"
+   ],
+   [
+    "1DRB",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3TLQ",
+    "0 drug-like candidates"
+   ],
+   [
+    "6PBO",
+    "2 drug-like candidates"
+   ],
+   [
+    "4UQX",
+    "0 drug-like candidates"
+   ],
+   [
+    "2DEK",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4TRF",
+    "0 drug-like candidates"
+   ],
+   [
+    "5YLF",
+    "0 drug-like candidates"
+   ],
+   [
+    "4P7J",
+    "0 drug-like candidates"
+   ],
+   [
+    "4Q8O",
+    "0 drug-like candidates"
+   ],
+   [
+    "5Y0Z",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3S7O",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2OW0",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4FPT",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5Q4V",
+    "0 drug-like candidates"
+   ],
+   [
+    "4M5J",
+    "2 drug-like candidates"
+   ],
+   [
+    "4V1Z",
+    "0 drug-like candidates"
+   ],
+   [
+    "4CV2",
+    "2 drug-like candidates"
+   ],
+   [
+    "6RHU",
+    "0 drug-like candidates"
+   ],
+   [
+    "1UTL",
+    "0 drug-like candidates"
+   ],
+   [
+    "4P3F",
+    "0 drug-like candidates"
+   ],
+   [
+    "1L70",
+    "0 drug-like candidates"
+   ],
+   [
+    "4TQP",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2Q3H",
+    "0 drug-like candidates"
+   ],
+   [
+    "2OOZ",
+    "0 drug-like candidates"
+   ],
+   [
+    "6CO5",
+    "0 drug-like candidates"
+   ],
+   [
+    "3F8H",
+    "0 drug-like candidates"
+   ],
+   [
+    "4YYO",
+    "0 drug-like candidates"
+   ],
+   [
+    "5ZCM",
+    "0 drug-like candidates"
+   ],
+   [
+    "1FVI",
+    "0 drug-like candidates"
+   ],
+   [
+    "3M2Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "3GJU",
+    "0 drug-like candidates"
+   ],
+   [
+    "4JHL",
+    "0 drug-like candidates"
+   ],
+   [
+    "3G69",
+    "0 drug-like candidates"
+   ],
+   [
+    "4KNV",
+    "0 drug-like candidates"
+   ],
+   [
+    "3RS6",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5QS0",
+    "0 drug-like candidates"
+   ],
+   [
+    "5IWE",
+    "0 drug-like candidates"
+   ],
+   [
+    "1K4I",
+    "0 drug-like candidates"
+   ],
+   [
+    "2Z8L",
+    "0 drug-like candidates"
+   ],
+   [
+    "3UMH",
+    "0 drug-like candidates"
+   ],
+   [
+    "3EFI",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6CDW",
+    "0 drug-like candidates"
+   ],
+   [
+    "5MX9",
+    "0 drug-like candidates"
+   ],
+   [
+    "3KWR",
+    "0 drug-like candidates"
+   ],
+   [
+    "4C1D",
+    "0 drug-like candidates"
+   ],
+   [
+    "5M1Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "4BZP",
+    "0 drug-like candidates"
+   ],
+   [
+    "6FWM",
+    "0 drug-like candidates"
+   ],
+   [
+    "3FQV",
+    "11F has 54 heavy atoms"
+   ],
+   [
+    "4NAL",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4JOS",
+    "0 drug-like candidates"
+   ],
+   [
+    "2GWJ",
+    "0 drug-like candidates"
+   ],
+   [
+    "2WEB",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5LT5",
+    "0 drug-like candidates"
+   ],
+   [
+    "2OHA",
+    "0 drug-like candidates"
+   ],
+   [
+    "1ARY",
+    "0 drug-like candidates"
+   ],
+   [
+    "1JQF",
+    "0 drug-like candidates"
+   ],
+   [
+    "5FHT",
+    "0 drug-like candidates"
+   ],
+   [
+    "4X69",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3UXD",
+    "0 drug-like candidates"
+   ],
+   [
+    "6HNW",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6AFA",
+    "0 drug-like candidates"
+   ],
+   [
+    "4GFS",
+    "0 drug-like candidates"
+   ],
+   [
+    "1M9H",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1C5P",
+    "0 drug-like candidates"
+   ],
+   [
+    "1F26",
+    "0 drug-like candidates"
+   ],
+   [
+    "4JN7",
+    "0 drug-like candidates"
+   ],
+   [
+    "4DOK",
+    "0 drug-like candidates"
+   ],
+   [
+    "4A14",
+    "0 drug-like candidates"
+   ],
+   [
+    "2H1T",
+    "0 drug-like candidates"
+   ],
+   [
+    "6ADY",
+    "0 drug-like candidates"
+   ],
+   [
+    "6HH2",
+    "0 drug-like candidates"
+   ],
+   [
+    "4EKR",
+    "0 drug-like candidates"
+   ],
+   [
+    "5PVT",
+    "0 drug-like candidates"
+   ],
+   [
+    "4ERE",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6CH5",
+    "F0M is covalently bound"
+   ],
+   [
+    "3F7I",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5EQ8",
+    "0 drug-like candidates"
+   ],
+   [
+    "1QPD",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5MUM",
+    "0 drug-like candidates"
+   ],
+   [
+    "2CL7",
+    "XY2 is covalently bound"
+   ],
+   [
+    "4L6C",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5ZJ7",
+    "0 drug-like candidates"
+   ],
+   [
+    "2G1K",
+    "0 drug-like candidates"
+   ],
+   [
+    "4C6I",
+    "0 drug-like candidates"
+   ],
+   [
+    "4XNF",
+    "0 drug-like candidates"
+   ],
+   [
+    "1DVP",
+    "0 drug-like candidates"
+   ],
+   [
+    "1ZA4",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5QH1",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6CCO",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4Q0H",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5U3V",
+    "2 drug-like candidates"
+   ],
+   [
+    "4XF4",
+    "0 drug-like candidates"
+   ],
+   [
+    "1NZD",
+    "0 drug-like candidates"
+   ],
+   [
+    "5G41",
+    "0 drug-like candidates"
+   ],
+   [
+    "5NOB",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3V0Q",
+    "0 drug-like candidates"
+   ],
+   [
+    "1G4S",
+    "0 drug-like candidates"
+   ],
+   [
+    "1ERX",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "163L",
+    "0 drug-like candidates"
+   ],
+   [
+    "1MZY",
+    "0 drug-like candidates"
+   ],
+   [
+    "1R16",
+    "0 drug-like candidates"
+   ],
+   [
+    "2R01",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3RLG",
+    "0 drug-like candidates"
+   ],
+   [
+    "5KM8",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1TX2",
+    "0 drug-like candidates"
+   ],
+   [
+    "3C33",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2XQV",
+    "0 drug-like candidates"
+   ],
+   [
+    "4A91",
+    "0 drug-like candidates"
+   ],
+   [
+    "2RJ0",
+    "0 drug-like candidates"
+   ],
+   [
+    "3US3",
+    "0 drug-like candidates"
+   ],
+   [
+    "4QOS",
+    "0 drug-like candidates"
+   ],
+   [
+    "6H28",
+    "0 drug-like candidates"
+   ],
+   [
+    "2ERV",
+    "0 drug-like candidates"
+   ],
+   [
+    "1QZY",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5PW4",
+    "0 drug-like candidates"
+   ],
+   [
+    "1V8M",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "237L",
+    "0 drug-like candidates"
+   ],
+   [
+    "5DN4",
+    "0 drug-like candidates"
+   ],
+   [
+    "4DC6",
+    "0 drug-like candidates"
+   ],
+   [
+    "3WZV",
+    "0 drug-like candidates"
+   ],
+   [
+    "5KP3",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5QH6",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3LJT",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3P7G",
+    "0 drug-like candidates"
+   ],
+   [
+    "4QMP",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6G93",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1NU4",
+    "0 drug-like candidates"
+   ],
+   [
+    "5NEE",
+    "0 drug-like candidates"
+   ],
+   [
+    "5QFD",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5PXF",
+    "0 drug-like candidates"
+   ],
+   [
+    "2PHR",
+    "0 drug-like candidates"
+   ],
+   [
+    "6IBE",
+    "0 drug-like candidates"
+   ],
+   [
+    "2YJ2",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1E98",
+    "0 drug-like candidates"
+   ],
+   [
+    "1QRE",
+    "0 drug-like candidates"
+   ],
+   [
+    "6AS9",
+    "0 drug-like candidates"
+   ],
+   [
+    "2GLZ",
+    "0 drug-like candidates"
+   ],
+   [
+    "6I4V",
+    "0 drug-like candidates"
+   ],
+   [
+    "1KV5",
+    "0 drug-like candidates"
+   ],
+   [
+    "2RBN",
+    "0 drug-like candidates"
+   ],
+   [
+    "1WVV",
+    "0 drug-like candidates"
+   ],
+   [
+    "5PPJ",
+    "0 drug-like candidates"
+   ],
+   [
+    "3Q5G",
+    "0 drug-like candidates"
+   ],
+   [
+    "4LUK",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4OYX",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2QYL",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4XBC",
+    "M40 is covalently bound"
+   ],
+   [
+    "5QRG",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3B96",
+    "2 drug-like candidates"
+   ],
+   [
+    "6CJ4",
+    "0 drug-like candidates"
+   ],
+   [
+    "4ZXE",
+    "0 drug-like candidates"
+   ],
+   [
+    "2QD7",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6HH6",
+    "0 drug-like candidates"
+   ],
+   [
+    "6OXT",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4ZEW",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4KWK",
+    "0 drug-like candidates"
+   ],
+   [
+    "1OC7",
+    "0 drug-like candidates"
+   ],
+   [
+    "2I9W",
+    "0 drug-like candidates"
+   ],
+   [
+    "4QSB",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3O2Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "2XZV",
+    "0 drug-like candidates"
+   ],
+   [
+    "6SYP",
+    "0 drug-like candidates"
+   ],
+   [
+    "1GMP",
+    "0 drug-like candidates"
+   ],
+   [
+    "5W3I",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3UVI",
+    "0 drug-like candidates"
+   ],
+   [
+    "1A9T",
+    "0 drug-like candidates"
+   ],
+   [
+    "4YWA",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1NCZ",
+    "0 drug-like candidates"
+   ],
+   [
+    "5N0H",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2DGA",
+    "0 drug-like candidates"
+   ],
+   [
+    "3DMX",
+    "0 drug-like candidates"
+   ],
+   [
+    "5PV0",
+    "0 drug-like candidates"
+   ],
+   [
+    "4KZV",
+    "0 drug-like candidates"
+   ],
+   [
+    "6CHK",
+    "0 drug-like candidates"
+   ],
+   [
+    "6J03",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6GHQ",
+    "0 drug-like candidates"
+   ],
+   [
+    "2QPM",
+    "2 drug-like candidates"
+   ],
+   [
+    "2XM5",
+    "0 drug-like candidates"
+   ],
+   [
+    "5Q7A",
+    "0 drug-like candidates"
+   ],
+   [
+    "5CIT",
+    "0 drug-like candidates"
+   ],
+   [
+    "5Q22",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3BV4",
+    "0 drug-like candidates"
+   ],
+   [
+    "5NK2",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4BUU",
+    "0 drug-like candidates"
+   ],
+   [
+    "1Z2P",
+    "2 drug-like candidates"
+   ],
+   [
+    "1C1K",
+    "0 drug-like candidates"
+   ],
+   [
+    "5W8D",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3UAC",
+    "0 drug-like candidates"
+   ],
+   [
+    "5C6R",
+    "0 drug-like candidates"
+   ],
+   [
+    "1OB0",
+    "0 drug-like candidates"
+   ],
+   [
+    "1I6K",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3C37",
+    "0 drug-like candidates"
+   ],
+   [
+    "3A8D",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2A2K",
+    "0 drug-like candidates"
+   ],
+   [
+    "2DFN",
+    "0 drug-like candidates"
+   ],
+   [
+    "6FZ7",
+    "0 drug-like candidates"
+   ],
+   [
+    "4GM1",
+    "0 drug-like candidates"
+   ],
+   [
+    "3HT8",
+    "0 drug-like candidates"
+   ],
+   [
+    "5QHI",
+    "0 drug-like candidates"
+   ],
+   [
+    "1AQV",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3KMA",
+    "0 drug-like candidates"
+   ],
+   [
+    "4ZA7",
+    "2 drug-like candidates"
+   ],
+   [
+    "5Y8J",
+    "0 drug-like candidates"
+   ],
+   [
+    "3NU6",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3UH7",
+    "0 drug-like candidates"
+   ],
+   [
+    "4I4Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "4Y48",
+    "0 drug-like candidates"
+   ],
+   [
+    "3GC5",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2X02",
+    "0 drug-like candidates"
+   ],
+   [
+    "1BLI",
+    "0 drug-like candidates"
+   ],
+   [
+    "3BEB",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2P8I",
+    "0 drug-like candidates"
+   ],
+   [
+    "4HQS",
+    "0 drug-like candidates"
+   ],
+   [
+    "5K5C",
+    "0 drug-like candidates"
+   ],
+   [
+    "1FHD",
+    "0 drug-like candidates"
+   ],
+   [
+    "5OIM",
+    "2 drug-like candidates"
+   ],
+   [
+    "3MHO",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2PFX",
+    "0 drug-like candidates"
+   ],
+   [
+    "3LZO",
+    "0 drug-like candidates"
+   ],
+   [
+    "1N6R",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4M5Q",
+    "0 drug-like candidates"
+   ],
+   [
+    "5WCJ",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2DE2",
+    "0 drug-like candidates"
+   ],
+   [
+    "5NLJ",
+    "0 drug-like candidates"
+   ],
+   [
+    "4Q8P",
+    "0 drug-like candidates"
+   ],
+   [
+    "1OCN",
+    "0 drug-like candidates"
+   ],
+   [
+    "1EFZ",
+    "0 drug-like candidates"
+   ],
+   [
+    "1VGI",
+    "0 drug-like candidates"
+   ],
+   [
+    "3R60",
+    "0 drug-like candidates"
+   ],
+   [
+    "4XXS",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5YOH",
+    "0 drug-like candidates"
+   ],
+   [
+    "5YYR",
+    "0 drug-like candidates"
+   ],
+   [
+    "1N1P",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4I7J",
+    "0 drug-like candidates"
+   ],
+   [
+    "3A6V",
+    "0 drug-like candidates"
+   ],
+   [
+    "5AQ8",
+    "0 drug-like candidates"
+   ],
+   [
+    "1FX2",
+    "0 drug-like candidates"
+   ],
+   [
+    "2WEF",
+    "0 drug-like candidates"
+   ],
+   [
+    "5UT8",
+    "0 drug-like candidates"
+   ],
+   [
+    "2FOA",
+    "0 drug-like candidates"
+   ],
+   [
+    "5Q4W",
+    "0 drug-like candidates"
+   ],
+   [
+    "4C6H",
+    "0 drug-like candidates"
+   ],
+   [
+    "5OCB",
+    "0 drug-like candidates"
+   ],
+   [
+    "6EIO",
+    "0 drug-like candidates"
+   ],
+   [
+    "5LLC",
+    "0 drug-like candidates"
+   ],
+   [
+    "5A6Z",
+    "0 drug-like candidates"
+   ],
+   [
+    "4Z54",
+    "0 drug-like candidates"
+   ],
+   [
+    "3EKY",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5ZGF",
+    "0 drug-like candidates"
+   ],
+   [
+    "5PQV",
+    "0 drug-like candidates"
+   ],
+   [
+    "5Q72",
+    "0 drug-like candidates"
+   ],
+   [
+    "2G8X",
+    "0 drug-like candidates"
+   ],
+   [
+    "1C8S",
+    "2 drug-like candidates"
+   ],
+   [
+    "1LRQ",
+    "0 drug-like candidates"
+   ],
+   [
+    "4RP3",
+    "0 drug-like candidates"
+   ],
+   [
+    "3WYP",
+    "2 drug-like candidates"
+   ],
+   [
+    "2J13",
+    "0 drug-like candidates"
+   ],
+   [
+    "6RUH",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2IE7",
+    "0 drug-like candidates"
+   ],
+   [
+    "3BWL",
+    "0 drug-like candidates"
+   ],
+   [
+    "3EHY",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4Q0Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "3F8V",
+    "0 drug-like candidates"
+   ],
+   [
+    "4I4F",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5OJN",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3AG6",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4P7Q",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3MSK",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3OV4",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5MRN",
+    "0 drug-like candidates"
+   ],
+   [
+    "5OP3",
+    "0 drug-like candidates"
+   ],
+   [
+    "3U4G",
+    "0 drug-like candidates"
+   ],
+   [
+    "3IHU",
+    "0 drug-like candidates"
+   ],
+   [
+    "3BD1",
+    "0 drug-like candidates"
+   ],
+   [
+    "3N5D",
+    "0 drug-like candidates"
+   ],
+   [
+    "1X8R",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3P6B",
+    "0 drug-like candidates"
+   ],
+   [
+    "6O0A",
+    "FAD has 53 heavy atoms"
+   ],
+   [
+    "5Q6X",
+    "0 drug-like candidates"
+   ],
+   [
+    "4IY5",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2Z68",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1BLZ",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4JXE",
+    "0 drug-like candidates"
+   ],
+   [
+    "4PYQ",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4EP4",
+    "0 drug-like candidates"
+   ],
+   [
+    "5OFL",
+    "0 drug-like candidates"
+   ],
+   [
+    "4KWL",
+    "0 drug-like candidates"
+   ],
+   [
+    "1ABE",
+    "0 drug-like candidates"
+   ],
+   [
+    "5J48",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "6PGX",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5ODK",
+    "0 drug-like candidates"
+   ],
+   [
+    "2EVM",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2FOV",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5F02",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3ZN4",
+    "0 drug-like candidates"
+   ],
+   [
+    "5Q4B",
+    "0 drug-like candidates"
+   ],
+   [
+    "5EH7",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3UAV",
+    "0 drug-like candidates"
+   ],
+   [
+    "3P0N",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1HFS",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4Q1X",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2I6H",
+    "0 drug-like candidates"
+   ],
+   [
+    "1JV0",
+    "0 drug-like candidates"
+   ],
+   [
+    "5HS2",
+    "0 drug-like candidates"
+   ],
+   [
+    "6F4B",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5PSP",
+    "0 drug-like candidates"
+   ],
+   [
+    "1MUW",
+    "0 drug-like candidates"
+   ],
+   [
+    "5N1S",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5VKX",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5JOM",
+    "0 drug-like candidates"
+   ],
+   [
+    "4CNF",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3B6D",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4CEE",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3GHA",
+    "0 drug-like candidates"
+   ],
+   [
+    "4ABA",
+    "0 drug-like candidates"
+   ],
+   [
+    "254L",
+    "0 drug-like candidates"
+   ],
+   [
+    "1C1N",
+    "0 drug-like candidates"
+   ],
+   [
+    "1E6S",
+    "0 drug-like candidates"
+   ],
+   [
+    "5X9A",
+    "0 drug-like candidates"
+   ],
+   [
+    "2NP1",
+    "0 drug-like candidates"
+   ],
+   [
+    "4FCN",
+    "0 drug-like candidates"
+   ],
+   [
+    "3FW7",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "5MIM",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3FPX",
+    "0 drug-like candidates"
+   ],
+   [
+    "2NNR",
+    "0 drug-like candidates"
+   ],
+   [
+    "2JFP",
+    "0 drug-like candidates"
+   ],
+   [
+    "4MPX",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "1K4L",
+    "0 drug-like candidates"
+   ],
+   [
+    "5FUT",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4LYJ",
+    "0 drug-like candidates"
+   ],
+   [
+    "2JH1",
+    "0 drug-like candidates"
+   ],
+   [
+    "6IXO",
+    "0 drug-like candidates"
+   ],
+   [
+    "1RTQ",
+    "0 drug-like candidates"
+   ],
+   [
+    "3KMI",
+    "0 drug-like candidates"
+   ],
+   [
+    "5EQ3",
+    "0 drug-like candidates"
+   ],
+   [
+    "4DGF",
+    "0 drug-like candidates"
+   ],
+   [
+    "1HVF",
+    "0 drug-like candidates"
+   ],
+   [
+    "3E5H",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "3MOO",
+    "0 drug-like candidates"
+   ],
+   [
+    "3H4Y",
+    "0 drug-like candidates"
+   ],
+   [
+    "1M0D",
+    "0 drug-like candidates"
+   ],
+   [
+    "1M1P",
+    "0 drug-like candidates"
+   ],
+   [
+    "4LHE",
+    "0 drug-like candidates"
+   ],
+   [
+    "1BJE",
+    "0 drug-like candidates"
+   ],
+   [
+    "4U6C",
+    "0 drug-like candidates"
+   ],
+   [
+    "2IE6",
+    "0 drug-like candidates"
+   ],
+   [
+    "4Y36",
+    "0 drug-like candidates"
+   ],
+   [
+    "3HSU",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "4ZYZ",
+    "2 drug-like candidates"
+   ],
+   [
+    "5QGM",
+    "no second large hetero group, not a tricky case"
+   ],
+   [
+    "2FSU",
+    "0 drug-like candidates"
+   ]
+  ]
+ },
+ "vina_binary": "bin/vina.exe",
+ "vina_expected_version": "1.2.5",
+ "vina_expected_sha256": "b5a23b226ee5dc1b028df04082d13a7b0e5b9b12b988bbcf9498cb351e20b38f",
+ "exhaustiveness": 16,
+ "seed": 42,
+ "n_replicas": 3,
+ "rmsd_threshold_angstrom": 2.0,
+ "min_success_rate": 0.5,
+ "min_ligand_choice_rate": 0.8,
+ "complexes": [
+  {
+   "pdb": "5C9M",
+   "ligand": "FC6",
+   "ligand_name": "HEXACYANOFERRATE(3-)",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 26,
+   "other_large_groups": [
+    {
+     "code": "HEC",
+     "name": "HEME C",
+     "heavy_atoms": 43,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "4FH2",
+   "ligand": "0RN",
+   "ligand_name": "SULBACTAM",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 15,
+   "other_large_groups": [
+    {
+     "code": "MA4",
+     "name": "CYCLOHEXYL-HEXYL-BETA-D-MALTOSIDE",
+     "heavy_atoms": 35,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "4EC0",
+   "ligand": "GSH",
+   "ligand_name": "Glutathione",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 20,
+   "other_large_groups": [
+    {
+     "code": "7PQ",
+     "name": "4-[2-(aminomethyl)naphthalen-1-yl]-N-[2-(morpholin-4-yl)ethyl]benzamide",
+     "heavy_atoms": 29,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "4QLG",
+   "ligand": "FOL",
+   "ligand_name": "FOLIC ACID",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 32,
+   "other_large_groups": [
+    {
+     "code": "NAP",
+     "name": "NADP NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE",
+     "heavy_atoms": 48,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "1Z8A",
+   "ligand": "62P",
+   "ligand_name": "6-[(5-CHLORO-3-METHYL-1-BENZOFURAN-2-YL)SULFONYL]PYRIDAZIN-3(2H)-ONE",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 21,
+   "other_large_groups": [
+    {
+     "code": "NAP",
+     "name": "NADP NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE",
+     "heavy_atoms": 48,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "1E2F",
+   "ligand": "ANP",
+   "ligand_name": "PHOSPHOAMINOPHOSPHONIC ACID-ADENYLATE ESTER",
+   "expected_cofactor_like": true,
+   "heavy_atoms": 31,
+   "other_large_groups": [
+    {
+     "code": "TMP",
+     "name": "THYMIDINE-5'-PHOSPHATE",
+     "heavy_atoms": 42,
+     "cofactor_like": true
+    },
+    {
+     "code": "ADP",
+     "name": "ADENOSINE-5'-DIPHOSPHATE",
+     "heavy_atoms": 27,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "3CV9",
+   "ligand": "VDX",
+   "ligand_name": "Calcitriol",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 30,
+   "other_large_groups": [
+    {
+     "code": "HEM",
+     "name": "PROTOPORPHYRIN IX CONTAINING FE",
+     "heavy_atoms": 43,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "4P66",
+   "ligand": "MTX",
+   "ligand_name": "METHOTREXATE",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 33,
+   "other_large_groups": [
+    {
+     "code": "NAP",
+     "name": "NADP NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE",
+     "heavy_atoms": 48,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "1DAK",
+   "ligand": "DPU",
+   "ligand_name": "MIXED CARBAMIC PHOSPHORIC ACID ANHYDRIDE OF 7,8-DIAMINONONANIC ACID",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 20,
+   "other_large_groups": [
+    {
+     "code": "ADP",
+     "name": "ADENOSINE-5'-DIPHOSPHATE",
+     "heavy_atoms": 27,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "2HVN",
+   "ligand": "ZST",
+   "ligand_name": "3,4-DIHYDRO-4-OXO-3-((5-TRIFLUOROMETHYL-2-BENZOTHIAZOLYL)METHYL)-1-PHTHALAZINE ACETIC ACID",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 29,
+   "other_large_groups": [
+    {
+     "code": "NAP",
+     "name": "NADP NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE",
+     "heavy_atoms": 48,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "3ZWN",
+   "ligand": "NGD",
+   "ligand_name": "3-(AMINOCARBONYL)-1-[(2R,3R,4S,5R)-5-({[(S)-{[(S)-{[(2R,3S,4R,5R)-5-(2-AMINO-6-OXO-1,6-DIHYDRO-9H-PURIN-9-YL)-3,4-DIHYD\nROXYTETRAHYDROFURAN-2-YL]METHOXY}(HYDROXY)PHOSPHORYL]OXY}(HYDROXY)PHOSPHORYL]OXY}METHYL)-3,4-DIHYDROXYTETRAHYDROFURAN-2-\nYL]PYRIDINIUM",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 45,
+   "other_large_groups": [
+    {
+     "code": "CGR",
+     "name": "CYCLIC GUANOSINE DIPHOSPHATE-RIBOSE",
+     "heavy_atoms": 36,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "3CZY",
+   "ligand": "AD8",
+   "ligand_name": "1-(adamantan-1-yl)-2-(1H-imidazol-1-yl)ethanone",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 18,
+   "other_large_groups": [
+    {
+     "code": "HEM",
+     "name": "PROTOPORPHYRIN IX CONTAINING FE",
+     "heavy_atoms": 43,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "1OPK",
+   "ligand": "P16",
+   "ligand_name": "6-(2,6-DICHLOROPHENYL)-2-{[3-(HYDROXYMETHYL)PHENYL]AMINO}-8-METHYLPYRIDO[2,3-D]PYRIMIDIN-7(8H)-ONE",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 29,
+   "other_large_groups": [
+    {
+     "code": "MYR",
+     "name": "MYRISTIC ACID",
+     "heavy_atoms": 16,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "1ZYJ",
+   "ligand": "BI5",
+   "ligand_name": "4-PHENOXY-N-(PYRIDIN-2-YLMETHYL)BENZAMIDE",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 23,
+   "other_large_groups": [
+    {
+     "code": "BOG",
+     "name": "octyl beta-D-glucopyranoside",
+     "heavy_atoms": 20,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "3FX4",
+   "ligand": "FX4",
+   "ligand_name": "[(5Z)-5-{[3-(carboxymethoxy)-4-methoxyphenyl]methylidene}-2,4-dioxo-1,3-thiazolidin-3-yl]acetic acid",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 25,
+   "other_large_groups": [
+    {
+     "code": "NAP",
+     "name": "NADP NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE",
+     "heavy_atoms": 48,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "4KM0",
+   "ligand": "CP6",
+   "ligand_name": "5-(4-CHLORO-PHENYL)-6-ETHYL-PYRIMIDINE-2,4-DIAMINE",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 17,
+   "other_large_groups": [
+    {
+     "code": "ATR",
+     "name": "2'-MONOPHOSPHOADENOSINE-5'-DIPHOSPHATE",
+     "heavy_atoms": 31,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "1R66",
+   "ligand": "NAD",
+   "ligand_name": "NICOTINAMIDE-ADENINE-DINUCLEOTIDE",
+   "expected_cofactor_like": true,
+   "heavy_atoms": 44,
+   "other_large_groups": [
+    {
+     "code": "TYD",
+     "name": "THYMIDINE-5'-DIPHOSPHATE",
+     "heavy_atoms": 25,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "1LRJ",
+   "ligand": "NAD",
+   "ligand_name": "NICOTINAMIDE-ADENINE-DINUCLEOTIDE",
+   "expected_cofactor_like": true,
+   "heavy_atoms": 44,
+   "other_large_groups": [
+    {
+     "code": "UD1",
+     "name": "URIDINE-DIPHOSPHATE-N-ACETYLGLUCOSAMINE",
+     "heavy_atoms": 39,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "5DY5",
+   "ligand": "5GR",
+   "ligand_name": "N-(5-{3-[(1-benzyl-1H-1,2,3-triazol-4-yl)methoxy]benzyl}-1,3-thiazol-2-yl)-2-[(4,6-dimethylpyrimidin-2-yl)sulfanyl]acetamide",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 39,
+   "other_large_groups": [
+    {
+     "code": "EPE",
+     "name": "4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID",
+     "heavy_atoms": 15,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "3PSY",
+   "ligand": "RB9",
+   "ligand_name": "N-benzyl-2-({N-[2-(1H-indol-3-yl)ethyl]glycyl}amino)-4-phenylthiophene-3-carboxamide",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 37,
+   "other_large_groups": [
+    {
+     "code": "1PE",
+     "name": "PENTAETHYLENE GLYCOL",
+     "heavy_atoms": 16,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "2X93",
+   "ligand": "X93",
+   "ligand_name": "TRANDOLAPRILAT",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 29,
+   "other_large_groups": [
+    {
+     "code": "EPE",
+     "name": "4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID",
+     "heavy_atoms": 15,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "2HI4",
+   "ligand": "BHF",
+   "ligand_name": "2-PHENYL-4H-BENZO[H]CHROMEN-4-ONE",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 21,
+   "other_large_groups": [
+    {
+     "code": "HEM",
+     "name": "PROTOPORPHYRIN IX CONTAINING FE",
+     "heavy_atoms": 43,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "1US0",
+   "ligand": "LDT",
+   "ligand_name": "IDD594",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 24,
+   "other_large_groups": [
+    {
+     "code": "NDP",
+     "name": "NADPH DIHYDRO-NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE",
+     "heavy_atoms": 48,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "2G6P",
+   "ligand": "HM2",
+   "ligand_name": "5-CHLORO-6-METHYL-N-(2-PHENYLETHYL)-2-PYRIDIN-2-YLPYRIMIDIN-4-AMINE",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 23,
+   "other_large_groups": [
+    {
+     "code": "EPE",
+     "name": "4-(2-HYDROXYETHYL)-1-PIPERAZINE ETHANESULFONIC ACID",
+     "heavy_atoms": 15,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "4A06",
+   "ligand": "A06",
+   "ligand_name": "(3S)-4-(5-chloro-1H-benzimidazol-2-yl)-3-(4-chlorophenyl)butanoic acid",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 19,
+   "other_large_groups": [
+    {
+     "code": "ATP",
+     "name": "ADENOSINE-5'-TRIPHOSPHATE",
+     "heavy_atoms": 31,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "2G72",
+   "ligand": "SAM",
+   "ligand_name": "S-ADENOSYLMETHIONINE",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 27,
+   "other_large_groups": [
+    {
+     "code": "F21",
+     "name": "(3R)-3-(FLUOROMETHYL)-7-(THIOMORPHOLIN-4-YLSULFONYL)-1,2,3,4-TETRAHYDROISOQUINOLINE",
+     "heavy_atoms": 21,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "4NVJ",
+   "ligand": "2NX",
+   "ligand_name": "dimethyl benzoylphosphoramidate",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 15,
+   "other_large_groups": [
+    {
+     "code": "HEM",
+     "name": "PROTOPORPHYRIN IX CONTAINING FE",
+     "heavy_atoms": 43,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "3GHT",
+   "ligand": "LDT",
+   "ligand_name": "IDD594",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 24,
+   "other_large_groups": [
+    {
+     "code": "NDP",
+     "name": "NADPH DIHYDRO-NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE",
+     "heavy_atoms": 48,
+     "cofactor_like": true
+    }
+   ]
+  },
+  {
+   "pdb": "1NFP",
+   "ligand": "FMN",
+   "ligand_name": "FLAVIN MONONUCLEOTIDE",
+   "expected_cofactor_like": true,
+   "heavy_atoms": 31,
+   "other_large_groups": [
+    {
+     "code": "MYR",
+     "name": "MYRISTIC ACID",
+     "heavy_atoms": 16,
+     "cofactor_like": false
+    }
+   ]
+  },
+  {
+   "pdb": "4QLE",
+   "ligand": "FOL",
+   "ligand_name": "FOLIC ACID",
+   "expected_cofactor_like": false,
+   "heavy_atoms": 32,
+   "other_large_groups": [
+    {
+     "code": "NAP",
+     "name": "NADP NICOTINAMIDE-ADENINE-DINUCLEOTIDE PHOSPHATE",
+     "heavy_atoms": 48,
+     "cofactor_like": true
+    }
+   ]
+  }
+ ]
+}

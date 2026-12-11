@@ -700,3 +700,27 @@ Frozen before any run on the held-out set. Code: repository `mumo-pharmacophore-
 **Commitments.** The result is recorded here and in `RESULTS.md` whatever it is. No code is changed to rescue a floor on this set; any later change needs a fresh set under a new version.
 
 **Known limits.** Cross-target decoys are real ligands, not property-matched decoys: size and polarity differences can be exploited, which the size baselines expose. Only the top pocket is used. Complexes are single-chain, single-ligand, high-resolution structures. The library is 40 compounds, so one target's AUC takes only 40 distinct values. Metal sites, backbone-driven binding (kinase hinge) and covalent ligands are known weak spots of the package and are not excluded.
+
+## Version 1.8: Pose ligand choice after the cofactor rule, on fresh complexes
+
+Frozen before any run of this check. Tag `validation-protocol-v1.8`.
+
+**Why.** Protocol v1.7 failed (ligand chosen correctly 9 of 20). All 9 wrong choices were a nucleotide cofactor larger than the drug (NADP, NDP, ADP, A3P, TMP). The ligand rule was then changed: `src/crystal_additives.py` gained a list of coenzymes and nucleotides (`COFACTORS`) and a shared picker `pick_ligand_key`, used by both the grid box (`auto_grid_from_pdb`) and the native-redock validation (`choose_native_ligand`): a non-cofactor group of at least 6 heavy atoms wins; the largest group of any kind is the fallback. Two gaps found on the v1.7 complexes were closed in the additive list (long PEGs such as 15P, and pyrophosphate POP). On the 20 v1.7 complexes, which are now a development set, ligand choice rose from 9 to 18 of 20; the two left are label problems, not rule failures (2RKV: ZBA is a genuine 33-atom toxin that the v1.7 keyword rule flagged because its name contains "diacetate"; 4S35: TMP and ACP are both nucleotides). That 18/20 is a development result and is not evidence.
+
+**Held-out set.** 30 complexes chosen by `scripts/select_pose_heldout.py --v18`: the v1.7 query and rule, new seed 20261211, the 11 complexes of v0.7 and the 20 of v1.7 skipped, 30 entries. The v1.7 keyword rule was tightened before this selection and before any MUMO run on it: `acetate` and `mes` now match whole words only (they matched inside "diacetate" and other names). The 671 entries skipped on the way and the other large groups of each entry are frozen in `manifests/poseligandchoice.json`. Per entry the manifest also records whether the expected ligand's name looks like a nucleotide or coenzyme (`expected_cofactor_like`, by name pattern, 4 of 30) and whether another large group does (`cofactor_like`, 15 of 30).
+
+**Disclosed on viewing the selection (not changed).** Several entries have a cofactor or flavin as the expected ligand beside another cofactor (1E2F, 3ZWN, 1R66, 1LRJ, 1DAK, 2G72, 1NFP), and 5C9M's expected "ligand" is hexacyanoferrate, an inorganic iron complex that the name keywords did not catch. The rule was not tuned again after this look; results are split by the manifest flags.
+
+**Method.** `validation/checks/poseligandchoice.py` runs MUMO's two real selection paths on the raw RCSB file of each complex, with no docking: `docking_engine.choose_native_ligand` and `auto_grid_from_pdb`, and compares the chosen residue name with the expected ligand and with each other.
+
+**Checks.** LC1: the chosen ligand equals the expected ligand for at least 80% of complexes (24 of 30), the floor of v1.7. LC2: the validation path and the grid-box path name the same ligand for every complex.
+
+**Counting.** An error counts as a wrong choice. Nothing is replaced.
+
+**Recorded, no pass/fail.** Wilson 95% interval; counts split by expected-ligand cofactor-like or drug-like, and by whether a cofactor decoy was present; every wrong choice named.
+
+**Code provenance (disclosed).** The cofactor code was first committed in `301429a`, bundled by mistake with the text of protocol v2.0 (it had been staged earlier); that commit is already public and is not rewritten. The remaining code (PEG and pyrophosphate codes, tests, check, manifest) is in the commit tagged `validation-protocol-v1.8`. No MUMO run on the v1.8 complexes existed at either time.
+
+**Commitments.** The result is recorded here whatever it is. The code is not changed to rescue the floor on this set; a later change needs another fresh set.
+
+**Known limits.** The expected ligand is the author's name-keyword rule, not a curated label. This tests ligand choice only; docking accuracy on heme proteins (5 of 6 heme complexes redocked at 7 to 12 angstrom in v1.7) is untouched. Covalent ligands and ligands of fewer than 15 or more than 45 heavy atoms are excluded by design.
