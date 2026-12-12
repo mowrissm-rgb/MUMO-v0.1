@@ -1,10 +1,10 @@
 {
  "disease": "Parkinson disease",
- "generated": "2026-12-12T03:48:44.058316+00:00",
+ "generated": "2026-12-12T07:43:21.607996+00:00",
  "steps": [
   {
    "step": "Compass: disease to evidence-ranked targets (Open Targets)",
-   "started": "2026-12-12T03:48:37.700542+00:00",
+   "started": "2026-12-12T07:41:55.785746+00:00",
    "result": {
     "disease_id": "MONDO_0005180",
     "matched_name": "Parkinson disease",
@@ -73,7 +73,332 @@
     ]
    },
    "status": "OK",
-   "seconds": 6.4
+   "seconds": 3.1
+  },
+  {
+   "step": "Scout: target to known ligands (ChEMBL)",
+   "started": "2026-12-12T07:41:58.904401+00:00",
+   "result": {
+    "gene": "LRRK2",
+    "chembl_target_id": "CHEMBL1075104",
+    "chembl_target_name": "Leucine-rich repeat serine/threonine-protein kinase 2",
+    "n_ligands": 10,
+    "ligands": [
+     {
+      "chembl_id": "CHEMBL3969077",
+      "smiles": "Cc1cccc(-c2cc(Nc3ccn(C)n3)nc3[nH]cc(C#N)c23)c1",
+      "activity_type": "Ki",
+      "value": "0.06",
+      "units": "nM",
+      "pchembl": "10.22"
+     },
+     {
+      "chembl_id": "CHEMBL5189225",
+      "smiles": "CC1NN=CC1Nc1ncc2cc(Cl)c(N3CCC(C)(O)C(C)C3)cc2n1",
+      "activity_type": "IC50",
+      "value": "0.06457",
+      "units": "nM",
+      "pchembl": "10.19"
+     },
+     {
+      "chembl_id": "CHEMBL5195441",
+      "smiles": "CC(C)(O)CN1CCN(c2cc3nc(Nc4cnn(C5CC5)c4Cl)ncc3cc2Cl)CC1",
+      "activity_type": "IC50",
+      "value": "0.07586",
+      "units": "nM",
+      "pchembl": "10.12"
+     },
+     {
+      "chembl_id": "CHEMBL5283143",
+      "smiles": "Cn1ncc(C2CC2C(=O)Nc2cc3cc(C4CCN(C5(C)COCC5O)CC4)c(Cl)cc3cn2)n1",
+      "activity_type": "IC50",
+      "value": "0.08128",
+      "units": "nM",
+      "pchembl": "10.09"
+     },
+     {
+      "chembl_id": "CHEMBL5171075",
+      "smiles": "Cn1ncc(C2CC2C(=O)Nc2cc3cc(N4CCN(C5(C)COCC5O)CC4)c(Cl)cc3cn2)n1",
+      "activity_type": "IC50",
+      "value": "0.08128",
+      "units": "nM",
+      "pchembl": "10.09"
+     },
+     {
+      "chembl_id": "CHEMBL5198416",
+      "smiles": "N#CC1CCN(c2cc3cc(NC(=O)C4CC4c4cncnc4)ncc3cc2Cl)CC1",
+      "activity_type": "IC50",
+      "value": "0.08128",
+      "units": "nM",
+      "pchembl": "10.09"
+     },
+     {
+      "chembl_id": "CHEMBL5283649",
+      "smiles": "CC1(N2CCC(c3cc4cc(NC(=O)c5cnn(C6CC6)c5Cl)ncc4cc3Cl)CC2)COCC1O",
+      "activity_type": "IC50",
+      "value": "0.08128",
+      "units": "nM",
+      "pchembl": "10.09"
+     },
+     {
+      "chembl_id": "CHEMBL5273196",
+      "smiles": "CC1(N2CCC(c3cc4cc(NC(=O)Cc5ccncc5)ncc4cc3Cl)CC2)COCC1O",
+      "activity_type": "IC50",
+      "value": "0.08128",
+      "units": "nM",
+      "pchembl": "10.09"
+     },
+     {
+      "chembl_id": "CHEMBL5266868",
+      "smiles": "CC1(N2CCC(c3cc4cc(NC(=O)C5CC5c5ccccn5)ncc4cc3F)CC2)COCC1O",
+      "activity_type": "IC50",
+      "value": "0.08128",
+      "units": "nM",
+      "pchembl": "10.09"
+     },
+     {
+      "chembl_id": "CHEMBL5276281",
+      "smiles": "Cc1cc2cnc(NC(=O)C3CC34CCOCC4)cc2cc1C1CCN(C2(C)COCC2O)CC1",
+      "activity_type": "IC50",
+      "value": "0.08128",
+      "units": "nM",
+      "pchembl": "10.09"
+     }
+    ]
+   },
+   "status": "OK",
+   "seconds": 23.3
+  },
+  {
+   "step": "Atlas: gene to UniProt and structure",
+   "started": "2026-12-12T07:42:22.241734+00:00",
+   "result": {
+    "gene": "LRRK2",
+    "uniprot": "Q5S007",
+    "pdb_path": "C:\\Users\\Mowris\\.gemini\\antigravity\\scratch\\mumo-pose-validation\\manuscript\\case_study\\work\\PDB_Q5S007_2ZEJ_A.pdb",
+    "pdb_id": "2ZEJ",
+    "chain": "A"
+   },
+   "status": "OK",
+   "seconds": 1.4
+  },
+  {
+   "step": "Pose: dock the strongest known ligand into the retrieved structure (AutoDock Vina)",
+   "started": "2026-12-12T07:42:24.523559+00:00",
+   "result": {
+    "ligand": {
+     "chembl_id": "CHEMBL3969077",
+     "smiles": "Cc1cccc(-c2cc(Nc3ccn(C)n3)nc3[nH]cc(C#N)c23)c1",
+     "activity_type": "Ki",
+     "value": "0.06",
+     "units": "nM",
+     "pchembl": "10.22"
+    },
+    "grid_center": [
+     38.608,
+     40.354,
+     25.938
+    ],
+    "grid_size": [
+     16.0,
+     16.0,
+     16.0
+    ],
+    "grid_source": "co-crystal ligand 'MSE' (8 atoms)",
+    "vina": "C:\\Users\\Mowris\\.gemini\\antigravity\\scratch\\mumo\\bin\\vina.exe",
+    "pdb": "2ZEJ",
+    "chain": "A",
+    "docking": {
+     "best_score": -4.655,
+     "out_pdbqt": "C:\\Users\\Mowris\\.gemini\\antigravity\\scratch\\mumo-pose-validation\\manuscript\\case_study\\work\\dock_out_r1.pdbqt",
+     "mean": -4.648,
+     "sd": 0.005,
+     "n": 3,
+     "confidence": "High",
+     "all_best": [
+      -4.645,
+      -4.655,
+      -4.643
+     ],
+     "vinardo": -3.321,
+     "consensus": "Both functions agree",
+     "pose_consistency": 0.33,
+     "pose_verdict": "Scattered poses",
+     "n_poses": 6,
+     "n_clustered": 2
+    },
+    "top_modes": [
+     [
+      1,
+      -4.655
+     ],
+     [
+      2,
+      -4.583
+     ],
+     [
+      3,
+      -4.57
+     ]
+    ]
+   },
+   "status": "OK",
+   "seconds": 56.7
+  },
+  {
+   "step": "Fate: drug-likeness panel for the docked ligand (RDKit rules)",
+   "started": "2026-12-12T07:43:21.298338+00:00",
+   "result": {
+    "chembl_id": "CHEMBL3969077",
+    "druglikeness": {
+     "MW (g/mol)": 328.4,
+     "LogP": 3.89,
+     "H-bond donors": 2,
+     "H-bond acceptors": 4,
+     "TPSA (\u00c5\u00b2)": 82.3,
+     "Rotatable bonds": 3,
+     "Aromatic rings": 4,
+     "Fraction Csp3": 0.11,
+     "Heavy atoms": 25,
+     "Molar refractivity": 97.5,
+     "QED (0\u20131)": 0.598,
+     "Lipinski (Ro5)": "Pass",
+     "Veber": "Pass",
+     "Ghose": "Pass",
+     "Egan": "Pass",
+     "Lead-like": "No",
+     "Synthetic accessibility (1\u201310)": 2.76,
+     "PAINS alerts": 0,
+     "Brenk alerts": 0,
+     "GI absorption (pred.)": "High",
+     "BBB permeant (pred.)": "Unlikely",
+     "Verdict": "Drug-like (passes Ro5)",
+     "_verification": {
+      "schema_version": 1,
+      "status": "verified",
+      "result_kind": "prediction",
+      "input_smiles": "Cc1cccc(-c2cc(Nc3ccn(C)n3)nc3[nH]cc(C#N)c23)c1",
+      "canonical_smiles": "Cc1cccc(-c2cc(Nc3ccn(C)n3)nc3[nH]cc(C#N)c23)c1",
+      "method": "RDKit descriptors and heuristic rules",
+      "rdkit_version": "2025.09.6",
+      "endpoints": {
+       "MW (g/mol)": {
+        "status": "computed",
+        "value": 328.4,
+        "unit": "g/mol"
+       },
+       "LogP": {
+        "status": "computed",
+        "value": 3.89,
+        "unit": "dimensionless"
+       },
+       "H-bond donors": {
+        "status": "computed",
+        "value": 2,
+        "unit": "count"
+       },
+       "H-bond acceptors": {
+        "status": "computed",
+        "value": 4,
+        "unit": "count"
+       },
+       "TPSA (\u00c5\u00b2)": {
+        "status": "computed",
+        "value": 82.3,
+        "unit": "\u00c5\u00b2"
+       },
+       "Rotatable bonds": {
+        "status": "computed",
+        "value": 3,
+        "unit": "count"
+       },
+       "Aromatic rings": {
+        "status": "computed",
+        "value": 4,
+        "unit": "count"
+       },
+       "Fraction Csp3": {
+        "status": "computed",
+        "value": 0.11,
+        "unit": "fraction"
+       },
+       "Heavy atoms": {
+        "status": "computed",
+        "value": 25,
+        "unit": "count"
+       },
+       "Molar refractivity": {
+        "status": "computed",
+        "value": 97.5,
+        "unit": "unknown"
+       },
+       "QED (0\u20131)": {
+        "status": "computed",
+        "value": 0.598,
+        "unit": "score (0\u20131)"
+       },
+       "Lipinski (Ro5)": {
+        "status": "computed",
+        "value": "Pass",
+        "unit": "rule outcome"
+       },
+       "Veber": {
+        "status": "computed",
+        "value": "Pass",
+        "unit": "rule outcome"
+       },
+       "Ghose": {
+        "status": "computed",
+        "value": "Pass",
+        "unit": "rule outcome"
+       },
+       "Egan": {
+        "status": "computed",
+        "value": "Pass",
+        "unit": "rule outcome"
+       },
+       "Lead-like": {
+        "status": "computed",
+        "value": "No",
+        "unit": "rule outcome"
+       },
+       "Synthetic accessibility (1\u201310)": {
+        "status": "computed",
+        "value": 2.76,
+        "unit": "score (1\u201310)"
+       },
+       "PAINS alerts": {
+        "status": "computed",
+        "value": 0,
+        "unit": "count"
+       },
+       "Brenk alerts": {
+        "status": "computed",
+        "value": 0,
+        "unit": "count"
+       },
+       "GI absorption (pred.)": {
+        "status": "predicted",
+        "value": "High",
+        "unit": "unknown"
+       },
+       "BBB permeant (pred.)": {
+        "status": "predicted",
+        "value": "Unlikely",
+        "unit": "unknown"
+       },
+       "Verdict": {
+        "status": "computed",
+        "value": "Drug-like (passes Ro5)",
+        "unit": "rule summary"
+       }
+      },
+      "verification_scope": "Recorded local calculation and rule execution; not experimental validation."
+     }
+    }
+   },
+   "status": "OK",
+   "seconds": 0.3
   }
  ]
 }

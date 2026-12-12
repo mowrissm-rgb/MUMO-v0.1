@@ -92,17 +92,52 @@ Text to write once the screenshots exist, in the manner of CB-Dock2: walk the re
 
 ### 4.1 From a disease to a docked pose
 
-One request, carried end to end, using the same functions the chat calls. [RESULTS BEING GENERATED — `manuscript/case_study/case_study_1.json`. Numbers confirmed so far:]
+One request, carried from a disease name to a docked pose and a property panel, through the same
+functions the chat calls (`manuscript/case_study/run_case_study.py`; evidence in `case_study_1.json`).
+The whole chain took **86 seconds**. Nothing below is selected or retouched.
 
-- **Compass** resolved *Parkinson disease* to MONDO_0005180 and returned ten evidence-ranked targets, the strongest being **LRRK2** (leucine-rich repeat kinase 2, association score 0.879).
-- **Scout** resolved LRRK2 in ChEMBL and returned its most potent measured binders (pChEMBL ≥ 6.0) with SMILES.
-- **Atlas** mapped LRRK2 to UniProt **Q5S007** and retrieved an experimental structure linked to that accession, **PDB 2ZEJ, chain A**, selecting the annotated protein chain rather than any co-protein.
-- **Pose** prepared the receptor and the strongest ligand and docked it. [SCORES AND CONTACTS TO INSERT]
-- **Fate** returned the drug-likeness panel for the same molecule. [TO INSERT]
+- **Compass** resolved *Parkinson disease* to MONDO_0005180 and returned ten evidence-ranked targets
+  (6.4 s). The five strongest were **LRRK2** (0.879), ATP13A2 (0.871), SNCA (0.871), PRKN (0.852) and
+  PINK1 (0.851). MUMO carried the top target forward.
+- **Scout** resolved LRRK2 to CHEMBL1075104 and returned its ten most potent measured binders at
+  pChEMBL ≥ 6.0 (18.3 s). The strongest, **CHEMBL3969077**, has a reported Ki of 0.06 nM
+  (pChEMBL 10.22).
+- **Atlas** mapped LRRK2 to UniProt **Q5S007** and retrieved an experimental structure linked to that
+  accession, **PDB 2ZEJ chain A** (3.6 s), recording the download URL and the file's SHA-256. It kept
+  the one annotated protein chain (151 residues, 1,203 atoms) and dropped chain B, which contains no
+  amino-acid residues.
+- **Pose** prepared the receptor with Meeko, protonated the ligand at pH 7.4 and docked it in three
+  replicas (56.7 s). Best affinity **−4.66 kcal/mol**, replicate mean −4.648 with a standard deviation
+  of 0.005 (so the number is reproducible), Vinardo rescoring −3.32, the two scoring functions in
+  agreement. MUMO's own pose check reported **"Scattered poses"** (consistency 0.33 over six poses).
+- **Fate** returned the panel for the same molecule (0.3 s): MW 328.4, LogP 3.89, TPSA 82.3 Å²,
+  QED 0.598, synthetic accessibility 2.76, no PAINS or Brenk alerts, Lipinski, Veber, Ghose and Egan
+  all passed, predicted high gastrointestinal absorption and unlikely blood–brain-barrier permeation,
+  verdict "Drug-like (passes Ro5)".
 
-[HONEST OBSERVATION TO WRITE AND CHECK: 2ZEJ is a Roc-domain structure of LRRK2, while the ChEMBL binders of LRRK2 are kinase-domain inhibitors. If that is what the run shows, say so plainly: MUMO retrieved a structure that is linked to the right protein but is not the domain the ligand binds, and state what the user should do (name the structure explicitly, or use Atlas's site detection with care). This is the kind of mistake a reader needs to see, and it costs the paper nothing to show it.]
+**Two things went wrong, and both are worth more to the reader than a clean run.**
 
-[FIGURE 5 — the docked pose in the receptor, with the contact residues labelled, exactly as the result panel shows it. **To render.**]
+First, **the structure is the wrong domain for this ligand.** 2ZEJ is the Roc GTPase domain of LRRK2
+("Structure of the Roc domain from the Parkinson's disease-associated leucine-rich repeat kinase 2
+reveals a dimeric GTPase"), while the ChEMBL binders of LRRK2 are kinase-domain inhibitors. Atlas
+retrieved a structure that is correctly linked to the right protein, and is the wrong part of it. The
+user must name the structure, or check the domain, whenever the target is a multi-domain protein.
+
+Second, **the docking box was centred on a selenomethionine residue.** The grid source MUMO recorded is
+`co-crystal ligand 'MSE' (8 atoms)`. Chain A of 2ZEJ contains only selenomethionine (a modified amino
+acid used for crystallographic phasing), GDP and a magnesium ion. MUMO's ligand rule correctly rejected
+GDP as a cofactor, then took the largest remaining hetero group — a selenomethionine residue, which is
+part of the protein chain, not a ligand. Modified residues are absent from MUMO's exclusion list. The
+held-out tests of that rule (section 5) could not see this: every complex in those sets was chosen to
+contain a drug-like ligand of 15 to 45 heavy atoms, which always outweighs an 8-atom residue. The
+defect appears only on structures with no drug-like ligand, which is exactly the blind case.
+
+The consequences are visible in the result and were reported by MUMO itself: a weak best score
+(−4.66 kcal/mol) and a "Scattered poses" verdict. The platform did not claim a binder. **This defect
+is recorded, not yet fixed:** excluding modified residues changes the ligand rule, and the protocol
+followed here requires any change made after seeing a result to be re-tested on a fresh set under a
+new protocol version. [AUTHORS: that re-test is planned as protocol v1.9, with a held-out set that
+deliberately includes apo and cofactor-only structures.]
 
 ### 4.2 A single molecule, pasted
 

@@ -115,7 +115,9 @@ import docking_engine as de  # noqa: E402
 from agents.target_analyst import auto_grid_from_pdb  # noqa: E402
 
 VINA = str(ROOT / 'bin' / 'vina.exe')
-VENV = str(ROOT / '.venv')
+if not Path(VINA).exists():  # this worktree shares .git with the main checkout but not its binaries
+    VINA = str(Path(r'C:\Users\Mowris\.gemini\antigravity\scratch\mumo') / 'bin' / 'vina.exe')
+VENV = str(Path(r'C:\Users\Mowris\.gemini\antigravity\scratch\mumo') / '.venv')
 work = OUT / 'work'
 best = None
 if res_scout and res_scout.get('ligands'):
