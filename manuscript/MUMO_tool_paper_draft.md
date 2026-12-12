@@ -25,11 +25,52 @@ MUMO is free for education and research at https://mowriss-mumo.hf.space.
 
 ## 1. Introduction
 
-[INTRO PARAGRAPH 1 — the fragmentation problem. Each step of a computational campaign lives in its own interface, with its own file format and its own notion of what a "target" is. Figure 1A.]
+A computational drug-discovery campaign is a chain of decisions, but it is carried out as a chain of
+unrelated interfaces. Choosing a target means reading evidence in one web service; finding molecules
+that already bind it means querying a second; obtaining a structure means a third, and preparing that
+structure means a desktop program with its own conventions about hydrogens, waters and charges; docking
+means a command-line binary and a hand-written configuration file; reading the contacts means a plugin
+or a script; predicting absorption and toxicity means another web server; and the write-up is assembled
+by hand at the end. Figure 1A shows the route.
 
-[INTRO PARAGRAPH 2 — what exists now, named and credited: integrated web servers that automate one stage well (for example blind docking servers that combine cavity detection with docking); all-in-one screening platforms that expose many docking engines and scoring functions through a graphical interface; model-serving platforms that publish machine-learning predictors as web services; and, most recently, agent systems built on large language models that orchestrate chemistry tools, plan syntheses or propose repurposing candidates. Cite CB-Dock2, DockM8, NERDD, ChemCrow, Coscientist, ChatDRex, GPCRAgent, ChatInvent — full details in `PATTERN_ANALYSIS.md`.]
+The cost is not only time. Every handover is a file conversion, and every conversion is a chance to lose
+or corrupt something quietly - a protonation state, a chain, a stereocentre. Worse, the steps do not
+agree on what the objects are. A "target" is a disease-association score in one service, a target
+identifier in a second, a sequence accession in a third and a numbered chain of a crystal structure in a
+fourth, and it is the user who must carry the identity across every boundary, correctly, by hand. At the
+end there is usually no single record of what was actually run: which structure, which protonation,
+which search box, which version of which program. A colleague cannot check the work, and six months
+later neither can its author.
 
-[INTRO PARAGRAPH 3 — the gap MUMO fills: those systems are either one stage made excellent, or an agent layer over a chemistry toolbox without the structural stages; few give a non-programmer a single conversational entry point that runs target discovery, structure work, docking, simulation, properties and reporting, and fewer still publish a pre-registered test of each stage.]
+Several lines of work have attacked parts of this. **Integrated web servers** automate one stage
+thoroughly and well: CB-Dock2, for instance, combines cavity detection, docking and homology-based
+pose templates behind a single upload form, and reports serving over two hundred submissions a day [1].
+**All-in-one screening platforms** gather many engines under one roof - DockM8 exposes five docking
+engines, seventeen pose-selection methods, seventeen scoring functions and five consensus methods
+through a graphical interface and a Python API, and reports the useful negative result that no single
+strategy wins everywhere [2]. **Model-serving platforms** publish machine-learning predictors as
+maintained services, with the architecture itself as the contribution: NERDD runs its predictors as
+containerised microservices behind a REST API [3]. Most recently, **agent systems built on large
+language models** plan and execute chemistry: ChemCrow couples a language model to eighteen
+expert-designed tools and was judged against an unaided model by human experts [4]; Coscientist
+composes modules that exchange messages to plan and run experiments [5]; GPCRAgent applies a
+multi-agent design to GPCR discovery and carries one disease case from target selection through to an
+organoid experiment [6]; ChatDRex places a drug-repurposing workflow behind a chat interface and
+measures both its tool use and its hallucination rate [7]; and ChatInvent describes, candidly, how a
+single-agent prototype inside a pharmaceutical company had to be rebuilt as an extensible multi-agent
+architecture [8]. A recent review surveys the move toward closed-loop agentic systems in discovery [9].
+
+Two gaps remain. The first is **coverage with a single entry point**: the integrated servers and
+screening platforms are excellent at one stage but still leave the user to carry identity and files
+between stages, while the agent systems that do span stages are built mostly over cheminformatics
+toolboxes and rarely include the structural work - fetching and validating a structure, placing a search
+box, docking, profiling contacts, refining a pose - that a discovery project actually turns on. The
+second gap is **evidence**: platform papers are generally validated, if at all, on a benchmark chosen
+after the system was built, and almost never under a protocol fixed in advance, with pass criteria set
+before the run and failures published alongside successes. For a platform whose users are, by design,
+not specialists in any single one of its stages, that second gap matters most: such a user cannot tell
+a good docking result from a bad one, and so is entitled to know which parts of the system have been
+tested, how, and where they failed.
 
 **Here we present MUMO.** Its design rests on four decisions:
 
@@ -239,14 +280,57 @@ Free for education and research at **https://mowriss-mumo.hf.space**. Source cod
 
 ## References
 
-[TO COMPLETE. Tools: AutoDock Vina, Meeko, RDKit, ProLIF, PLIP, OpenMM, OpenFF, GFN2-xTB, ADMET-AI/TDC, Chemprop, BLAST+, python-docx. Databases: Open Targets, ChEMBL, STRING, UniProt, AlphaFold, RCSB PDB, Swiss-Prot, wwPDB/MolProbity, QM9, PubChem. Comparable platforms: CB-Dock2, DockM8, NERDD, ChemCrow, Coscientist, ChatDRex, GPCRAgent, ChatInvent — DOIs in `PATTERN_ANALYSIS.md`. No citation has been inserted automatically, so that none is invented.]
+The nine entries below were read or retrieved through PubMed/PubMed Central during preparation of this
+draft, and their DOIs were taken from the record, not from memory. They are numbered as cited in the
+Introduction.
 
----
+1. Liu Y, et al. CB-Dock2: improved protein-ligand blind docking by integrating cavity detection,
+   docking and homologous template fitting. *Nucleic Acids Research*. 2022. doi:10.1093/nar/gkac394
+   (PMC9252749)
+2. Lacour A, et al. DockM8: an all-in-one open-source platform for consensus virtual screening.
+   *Journal of Cheminformatics*. 2026. doi:10.1186/s13321-026-01287-2
+3. Hirte S, et al. NERDD: a microservices platform for serving molecular prediction models.
+   *Journal of Cheminformatics*. 2026. doi:10.1186/s13321-026-01312-4
+4. Bran AM, et al. Augmenting large language models with chemistry tools. *Nature Machine
+   Intelligence*. 2024. doi:10.1038/s42256-024-00832-8
+5. Boiko DA, et al. Autonomous chemical research with large language models. *Nature*. 2023.
+   (PMC10733136)
+6. Xiao Y, et al. GPCRAgent: a multi-agent platform for GPCR-targeted drug discovery. *Journal of
+   Advanced Research*. 2026. doi:10.1016/j.jare.2026.11.006
+7. Suewer F, et al. ChatDRex: a conversational multi-agent platform for drug repurposing.
+   *JMIR AI*. 2026. doi:10.2196/93862 (PMC13730514)
+8. He J, et al. ChatInvent: from a single-agent prototype to a multi-agent architecture for drug
+   design. *Drug Discovery Today*. 2026. doi:10.1016/j.drudis.2026.104605
+9. Chhetri G. Closed-loop agentic artificial intelligence in drug discovery. *RSC Medicinal
+   Chemistry*. 2026. doi:10.1039/d6md00319b
+
+[AUTHORS - TOOL AND DATABASE CITATIONS STILL TO ADD. These are deliberately left blank rather than
+filled from memory, because a wrong volume or year in a reference list is the kind of error a reviewer
+notices first. Each needs its canonical paper: AutoDock Vina 1.2 (Eberhardt et al., J Chem Inf Model
+2021), Meeko, ProLIF, OpenMM, OpenFF, GFN2-xTB (Bannwarth et al.), RDKit, ADMET-AI / Therapeutics Data
+Commons / Chemprop, BLAST+, Open Targets Platform, ChEMBL, STRING, UniProt, AlphaFold DB, RCSB PDB,
+MolProbity / Top8000, Streamlit. Please verify each against the publisher record before submission -
+the titles above have been checked, these have not.]
 
 ## What this draft still needs
 
-1. **Screenshots (Figures 3 and 4).** Not captured. The Browser pane in this environment cannot render, and Playwright's browser is not installed. Either the authors supply screenshots of the live service, or the Playwright Chromium bundle (~130 MB, from Microsoft's Playwright CDN) is installed so they can be captured reproducibly at a fixed window size.
-2. **Case-study numbers** (section 4.1) and the second example (4.2).
-3. **Figure 5**, the docked pose image.
-4. **Introduction prose** and the comparison paragraph in the Discussion.
-5. **References.**
+1. **The second worked example** (section 4.2): a pasted SMILES through Fate and Flux, showing the
+   entry path that starts from a molecule rather than a disease.
+2. **The comparison paragraph in the Discussion**, setting MUMO against references [1]-[8] point by
+   point: what each does better, and what MUMO adds.
+3. **Tool and database citations** (see the note in the References section). The nine papers cited in
+   the Introduction are verified; the tool references are not yet written and must not be filled from
+   memory.
+4. **Author list, affiliations, corresponding author, funding, licence and the repository URL.**
+5. **One canonical service URL.** Three front ends are live - `mumo-landing.vercel.app`,
+   `mumo-landing-nine.vercel.app` and the Streamlit app at `mowriss-mumo.hf.space`, which currently
+   redirects to the first of these. The paper must name one, and `LANDING_URL` in `src/mumo_chat.py`
+   should agree with it.
+6. **Figure resolution.** The screenshots in `figures/screens/` are JPEGs at browser-pane size, good
+   enough to read and to lay out, below what most journals require (commonly 300 dpi PNG or TIFF).
+   They should be recaptured at publication resolution once the figure selection is final.
+7. **Protocol v1.9**, the pocket-selection re-test. Three independent observations now point at the
+   same weakness - the selenomethionine grid centre (section 4.1), the Roc-domain structure chosen
+   for a kinase-domain ligand (4.1), and a sub-nanomolar inhibitor scoring at -4.2 kcal/mol from a
+   sequence-annotated box (3.5). A fresh held-out set should include apo structures, cofactor-only
+   structures, selenomethionine-phased structures and known-pocket controls.
