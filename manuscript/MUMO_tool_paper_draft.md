@@ -322,11 +322,109 @@ A separate pharmacophore package was tested under the same regime and **failed**
 
 ## 6. Discussion
 
-**Comparison with prior work.** [TO WRITE: against blind-docking servers (one stage, done very well), all-in-one screening platforms (deep but specialist-facing), model-serving platforms (infrastructure), and LLM agent systems (orchestration over mostly cheminformatics tools). MUMO's distinguishing claims: eleven stages including structure, docking, MD and QM behind one conversation; a resilience design born from real outages; and a published pre-registered test of each stage, which the comparators largely do not report.]
+### 6.1 Principal findings
 
-**Limitations.** MUMO wraps tools; it does not improve them, and a faithful wrapper of an inaccurate method is still inaccurate. Blind pocket finding, docking without a stated ligand, heme-protein redocking and exact refinement energies should not be relied on. ADMET-AI's own accuracy was not tested. The remote-specialist path is not wired to the chat. The intent parser was not tested, and routing labels are one person's judgement on a small set. Validation was performed by the authors, on one machine, and a fresh-environment re-run is still outstanding.
+MUMO shows that a drug-discovery workflow spanning target discovery, structure retrieval and
+validation, docking, interaction profiling, refinement, electronic structure, properties, metabolism
+and reporting can be driven from one conversation, by a user who writes a sentence rather than a
+configuration file, with every step recorded in a file that someone else can check. The two worked
+examples show both halves of that claim: the platform carried each request through to a result in
+minutes, and the mistakes it made are legible in the record precisely because the record exists.
 
-**Future directions.** Further workflows are added one at a time as numbered versions, each with its own frozen protocol and held-out test, and each version's failures published with it. A mass-spectrum identification workflow (GC-MS and LC-MS/MS library matching) is in preparation for the next release.
+### 6.2 Comparison with prior work
+
+MUMO is not better than the systems below at what each was built to do. The difference is in scope,
+and in what is published about reliability.
+
+**Against integrated blind-docking servers.** CB-Dock2 [1] does one stage - find the cavity, dock into
+it - with more care than MUMO does, and it should be preferred for that task: its cavity detection is
+the product of successive refinement, it adds homology-based template fitting, and it is serving
+hundreds of submissions a day. MUMO's own blind pocket detection is measurably weaker (13 of 40
+held-out complexes, section 5), and we say so. What MUMO adds is what happens before and after the
+docking box: the target was chosen from disease evidence, the ligands came from measured activity data,
+the structure was validated, and the result arrives beside an ADMET panel and a report. CB-Dock2 begins
+where the user already has a receptor and a ligand in hand.
+
+**Against all-in-one screening platforms.** DockM8 [2] is deeper than MUMO everywhere the two overlap:
+five docking engines against our one, seventeen scoring functions against our two, consensus methods we
+do not implement, and a Python API for scripted campaigns. Its honest finding that no single strategy
+wins everywhere is one MUMO's single-engine design cannot address. The distinction is the intended
+user. DockM8 assumes someone who knows which scoring function to choose and why; MUMO assumes someone
+who does not, and who therefore needs the platform to make a defensible default choice and then say how
+much to trust the answer.
+
+**Against model-serving platforms.** NERDD [3] treats deployment itself as the contribution -
+containerised predictors, a message broker, an orchestration layer, a REST API - and its architecture
+is more rigorous than ours. MUMO's resilience design is narrower and was not designed in advance: it
+was forced by three outages in which a native component segmentation-faulted and took the chat down
+with it (section 2.3). We report it as what it is, a fix that works, rather than as an architecture.
+
+**Against LLM agent systems.** This is the closest family, and the comparison is the most useful.
+ChemCrow [4] established the pattern of a language model over expert-designed tools and, importantly,
+evaluated itself against an unaided model with human experts - an evaluation design MUMO has not
+attempted. Coscientist [5] goes further than MUMO ever does, into planning and executing physical
+experiments. GPCRAgent [6] carries a case study all the way to a kidney-organoid experiment, which is
+a standard of evidence no part of this paper meets. ChatDRex [7] is the nearest in spirit - a
+conversational multi-agent platform with a measured tool-use accuracy and, notably, a measured
+hallucination rate, which MUMO does not report and should. ChatInvent [8] describes the same
+architectural journey we went through, from single prototype to multi-agent system, and is worth
+reading alongside section 2.3.
+
+Where MUMO differs from all of them is the **structural half of the workflow**. These systems are built
+largely over cheminformatics and literature tools; the steps that a project actually turns on - fetch a
+structure for this accession, check its geometry, decide where the pocket is, dock into it, profile the
+contacts, see whether the pose survives refinement - are mostly absent, and those are the steps that are
+hardest for a non-specialist and easiest to get quietly wrong. MUMO covers them, and then publishes how
+well each one performs.
+
+**Against all of them, on evidence.** The comparators report benchmarks: accuracy on a standard set,
+expert preference, performance against a general-purpose model. What none of them reports, so far as we
+found, is a protocol written and version-tagged before the run, a pass floor fixed in advance, errors
+counted as failures rather than discarded, and the failures published beside the successes. That is the
+practice we would most like to see adopted, independently of whether MUMO itself is used: a platform
+whose users cannot audit its chemistry owes them an account of where it breaks.
+
+### 6.3 Limitations
+
+MUMO wraps tools; it does not improve them, and a faithful wrapper of an inaccurate method is still
+inaccurate.
+
+**Pocket selection is the weakest part of the system, and three independent observations say so.**
+Blind detection finds the ligand site in 13 of 40 held-out complexes (section 5). In worked example 1,
+with no drug-like ligand present, the automatic grid centred on a **selenomethionine residue** - a
+modified amino acid of the protein chain, not a ligand - because modified residues are absent from the
+exclusion list (section 4.1). In section 3.5, a box placed from a sequence annotation returned -4.2
+kcal/mol for a sub-nanomolar inhibitor. Docking without a stated pocket should not be relied on, and the
+re-test of this is the next protocol version.
+
+**Structure choice is not domain-aware.** In worked example 1 MUMO retrieved a structure correctly
+linked to LRRK2 that is the Roc GTPase domain, while the ligands it had just found are kinase-domain
+inhibitors. The platform matches proteins, not binding sites.
+
+**Two defects in the metabolism rules** were found by worked example 2 and are not yet fixed: no rule
+can generate the quinone-imine oxidation that produces NAPQI from paracetamol, and the amide-hydrolysis
+rule emits an aminyl radical in place of a primary amine (section 4.2).
+
+**Other known limits.** Heme-protein redocking and exact refinement energies are unreliable; Anchor's
+repeat runs differ by 0.9-25 kcal/mol, so its verdicts may be quoted but its energies may not.
+ADMET-AI's own predictive accuracy was not tested - only that MUMO transmits it faithfully, and declares
+it unavailable when it cannot. Helix misses paralogues in the default hit list. The remote-specialist
+path exists but is not wired to the chat. Structure-to-name lookup can return nothing. The intent parser
+was not tested, and the routing labels are one person's judgement on a small set. We do not measure a
+hallucination rate for the conversational layer, which [7] shows is measurable and which we should
+adopt. Finally, the validation was carried out by the authors, on one machine; an independent re-run in
+a fresh environment is outstanding.
+
+### 6.4 Future directions
+
+Workflows are added one at a time as numbered versions, each with its own frozen protocol, its own
+held-out test and its own published failures. Three items are already fixed for the next releases:
+**protocol v1.9**, a pocket-selection re-test on a fresh set deliberately including apo, cofactor-only
+and selenomethionine-phased structures together with known-pocket controls; the two metabolism-rule
+defects above, each with a frozen test written before the fix; and **MUMO 1.1**, a mass-spectrum
+identification workflow for GC-MS and LC-MS/MS library matching, for which the reference corpora are
+already built. Beyond that: a measured hallucination rate for the chat layer, domain-aware structure
+selection, and an independent re-run of the whole validation suite by someone other than its authors.
 
 ## 7. Availability
 
@@ -379,8 +477,6 @@ the titles above have been checked, these have not.]
    Flux's rule set cannot generate NAPQI from paracetamol (no quinone-imine oxidation rule), and its
    amide-hydrolysis rule emits an aminyl radical instead of a primary amine. The second is a
    straightforward fix; both need a frozen test before and after.
-2. **The comparison paragraph in the Discussion**, setting MUMO against references [1]-[8] point by
-   point: what each does better, and what MUMO adds.
 3. **Tool and database citations** (see the note in the References section). The nine papers cited in
    the Introduction are verified; the tool references are not yet written and must not be filled from
    memory.
