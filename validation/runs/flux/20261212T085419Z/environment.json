@@ -1,0 +1,31 @@
+{
+  "created_utc": "20261212T085419Z",
+  "git": {
+    "branch": "fix/pose-hbond-recall",
+    "commit": "91d52d6174476f988678a32f29d9ca962a2b7228",
+    "dirty_files": [
+      "M src/agents/metabolism.py",
+      "?? tests/test_metabolism_rule_valences.py",
+      "?? validation/_sel_v18.log"
+    ],
+    "protocol_tag": "validation-protocol-v1.8"
+  },
+  "manifest": {
+    "path": "validation\\manifests\\flux.json",
+    "sha256": "741df6479d2844c175977e5608b6f0f27630437c1bc0a54911d08b93f862eef7"
+  },
+  "packages": {
+    "pandas": "3.0.3",
+    "python-docx": "1.2.0",
+    "rdkit": "2025.9.6",
+    "requests": "2.34.2"
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "protocol": {
+    "path": "validation/PROTOCOL.md",
+    "sha256": "1145dff94546d88a16a5a4b94fddaa4cb0f343b3b977c17dc22a8267121609d6"
+  },
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "seeds": "none: checks are deterministic given the recorded inputs",
+  "wall_seconds": 138.15
+}

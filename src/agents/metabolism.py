@@ -39,6 +39,12 @@ of each is formed. Anything here is a hypothesis to test, never a measurement.
 # (name, SMARTS, probability, note). Probabilities follow the published
 # occurrence ratios in Ridder & Wagener 2008; they are relative weights used
 # for ranking, not measured yields.
+# A mapped product atom must NOT carry a fixed hydrogen count (e.g. [NX3H:1]). That count is only
+# correct for the substrate the rule was written for; the other substrate class then comes out one
+# hydrogen short, and RDKit stores the shortfall as an unpaired electron, so the rule quietly emits
+# a radical. Leave the hydrogen count to valence: write [NX3:1], not [NX3H:1].
+# Found 2026-12-12 in amide hydrolysis, N-dealkylation and carbonyl reduction; see
+# tests/test_metabolism_rule_valences.py, which pins both substrate classes for each.
 PHASE_I = [
     ("Aromatic hydroxylation",
      "[cH:1]>>[c:1][OX2H]", 0.30,
@@ -47,7 +53,7 @@ PHASE_I = [
      "[CX4H2:1]>>[CX4H1:1][OX2H]", 0.22,
      "Oxidation of a saturated carbon to an alcohol."),
     ("N-dealkylation",
-     "[NX3:1]-[CH3]>>[NX3H:1]", 0.28,
+     "[NX3:1]-[CH3]>>[NX3:1]", 0.28,
      "A methyl group is removed from nitrogen, releasing formaldehyde."),
     ("O-demethylation",
      "[c,C:1]-[OX2]-[CH3]>>[c,C:1]-[OX2H]", 0.26,
@@ -68,7 +74,7 @@ PHASE_I = [
      "[CX3:1](=O)[OX2][#6:2]>>[CX3:1](=O)[OX2H].[#6:2][OX2H]", 0.34,
      "An esterase splits the ester into an acid and an alcohol."),
     ("Amide hydrolysis",
-     "[CX3:1](=O)[NX3:2]>>[CX3:1](=O)[OX2H].[NX3H:2]", 0.15,
+     "[CX3:1](=O)[NX3:2]>>[CX3:1](=O)[OX2H].[NX3:2]", 0.15,
      "An amidase splits the amide into an acid and an amine."),
     # NB: RDKit canonicalises a nitro group to the CHARGE-SEPARATED form
     # ([N+](=O)[O-]), so the neutral pentavalent pattern never matches and the
@@ -90,7 +96,7 @@ PHASE_I = [
      "[CH3;$([CH3][#6]):1]>>[CH2:1][OX2H]", 0.20,
      "A C-methyl group is oxidised to a hydroxymethyl group."),
     ("Ketone or aldehyde reduction",
-     "[CX3;!$(C(=O)[O,N]):1]=[OX1]>>[CX4H:1][OX2H]", 0.18,
+     "[CX3;!$(C(=O)[O,N]):1]=[OX1]>>[CX4:1][OX2H]", 0.18,
      "A carbonyl reductase turns a ketone or aldehyde into an alcohol."),
     ("Tertiary C-H hydroxylation",
      "[CX4H1;!$(C[OX2,NX3]):1]>>[CX4:1][OX2H]", 0.12,

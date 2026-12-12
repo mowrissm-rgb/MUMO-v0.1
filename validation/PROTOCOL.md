@@ -738,3 +738,57 @@ Frozen before any run of this check. Tag `validation-protocol-v1.8`.
 **Result of v1.8 (run `runs/poseligandchoice/20261211T143836Z`, code at commit 41e4d21).** **LC1 passes at the floor: 24 of 30 = 0.80** (Wilson 95% interval 0.63 to 0.90), so the pass is marginal and the data are also compatible with a rate near 0.65. **LC2 passes: 30 of 30** (the grid box and the validation path agree everywhere). No complex errored; none was replaced. Expected drug-like ligands: 22 of 26; expected cofactor-like ligands: 2 of 4. With a cofactor decoy present: 12 of 15; without: 12 of 15. The first run of the check crashed before scoring anything (it read a manifest key under the wrong name); the one-line fix is in the commit above and no result existed before it.
 
 The six misses, described afterwards and not tested: three are label ambiguities where MUMO's pick is arguably the better one (4EC0: 7PQ chosen over glutathione; 2G72: F21 over S-adenosylmethionine; 1E2F: TMP over ANP, both nucleotides). Three are gaps in MUMO's lists: 4FH2 (MA4 chosen over sulbactam, so MA4 is probably a lipid or detergent absent from the additive list), 4KM0 (ATR chosen over the drug CP6) and 1R66 (TYD, a nucleotide sugar not in the cofactor list, chosen over NAD). Nothing was changed after the run. **Together with v1.7 this means: the cofactor rule fixes the failure it was designed for (9 of 20 to 24 of 30 on fresh data, 18 of 20 on its development set), but the lists of additives and cofactors stay incomplete and the rule is not robust to codes it has never seen.**
+
+## Version 2.1: Metabolite rule valences (radical products)
+
+**Frozen 2026-12-12, before the fix was written.**
+
+**The defect.** Worked example 2 of the tool paper ran paracetamol (`CC(=O)Nc1ccc(O)cc1`) through Flux.
+The amide-hydrolysis product was returned as `[NH]c1ccc(O)cc1` - formula C6H6NO, one unpaired electron -
+where the chemistry gives 4-aminophenol, `Nc1ccc(O)cc1` (C6H7NO). The rule emitted a radical.
+
+**The cause, which is a class and not a typo.** Six rules fix the hydrogen count on a *mapped product
+atom* (`[NX3H:2]`, `[CX4H:1]`). A mapped atom carries its identity from the reactant, so a fixed count
+is only correct for the substrate class the rule's author had in mind; the other class comes out one
+hydrogen short, and RDKit stores the shortfall as an unpaired electron. Three of the six were affected,
+each silently correct on the substrate it was written for:
+
+| Rule | Works on | Emits a radical on |
+|---|---|---|
+| Amide hydrolysis | tertiary amides | **secondary and primary amides** |
+| N-dealkylation | tertiary amines | **secondary amines** |
+| Ketone or aldehyde reduction | ketones | **aldehydes** |
+
+**Procedure, fixed in advance.**
+1. Write `tests/test_metabolism_rule_valences.py` first, pinning both substrate classes for each of the
+   three rules and asserting over the whole rule set that no rule may turn a closed-shell substrate into
+   a radical. Confirm it fails before any fix. (It did: 4 failing products across 3 rules.)
+2. Fix by removing the fixed hydrogen count from the mapped product atom in those three rules, leaving
+   the count to valence. Change nothing else.
+3. Re-run the **frozen held-out set** of protocol v1.3 (`fluxheldout`, 130 unseen drugs, same manifest,
+   same seed) and report the before/after figures side by side. The development set is not used for
+   this comparison: it cannot separate this fix from the five rules added under v1.3.
+4. The criteria of v1.3 are unchanged and must still pass. This is a defect repair, not a new claim; no
+   new floor is set.
+
+**Result (recorded 2026-12-12).** The fix is in `src/agents/metabolism.py`; the before run is
+`validation/runs/fluxheldout/20261030T171711Z`, the after run
+`validation/runs/fluxheldout/20261212T084859Z`, on the same 130 drugs.
+
+| Criterion | Before the fix | After the fix |
+|---|---|---|
+| FH1 held-out recall (new rules) | 0.442 (old rules 0.342), gain +0.100 [+0.069, +0.134] | **0.461** (old rules 0.361), gain +0.100 [+0.069, +0.134] |
+| FH2 score AUC | 0.794 [0.756, 0.829] | **0.786** [0.747, 0.825] |
+| FH3 top-10 recall | 0.315 (old 0.275) | **0.318** (old 0.280) |
+| FH4 integrity | 130/130 drugs; faults 3/3 | 130/130 drugs; faults 3/3 |
+
+All four criteria pass, as before. Recall rises by 0.019 and top-10 recall by 0.003, because some
+previously malformed products now match a curated metabolite; the ranking AUC falls by 0.008, well
+inside the overlapping confidence intervals. The honest reading is that the fix corrects chemistry
+without materially changing performance, which is what a valence repair should do. The whole test suite
+(292 tests) passes.
+
+**Disclosed.** The development-set figure of record for Flux (recall 0.410, AUC 0.815, run
+`20261029T101227Z`) predates both the five rules added under v1.3 and this fix; a development run today
+gives 0.585 and AUC 0.742, but that difference is **not** attributable to this fix and must not be
+quoted as such. Only the held-out table above isolates it.
