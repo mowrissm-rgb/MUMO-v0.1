@@ -240,7 +240,65 @@ deliberately includes apo and cofactor-only structures.]
 
 ### 4.2 A single molecule, pasted
 
-A second example starting from a SMILES string alone, with no target: Fate returns the property panel and rule filters, Flux predicts the first-step metabolites and draws the routes, Orbit returns the frontier orbital energies. This shows that each entry point stands alone. [TO RUN AND FILL IN.]
+The second entry path starts from a molecule and no target at all. We pasted the SMILES string of
+**paracetamol (acetaminophen)**, `CC(=O)Nc1ccc(O)cc1`, and ran Fate, Flux and Orbit
+(`manuscript/case_study/run_case_study_2.py`; evidence in `case_study_2.json`). Paracetamol was chosen
+deliberately: its human metabolism is textbook knowledge, so the prediction can be marked against a
+known answer instead of merely admired. The whole example took **4.5 seconds**.
+
+**Resolution.** MUMO accepted the string, canonicalised it and returned the formula C8H9NO2. It did
+**not** return a name: the reverse lookup from structure to common name came back empty, so the molecule
+was handled correctly throughout but never called "paracetamol" in the conversation. A minor gap, and a
+real one for a platform that claims to speak plainly to non-specialists.
+
+**Fate** (0.3 s) returned: MW 151.2, LogP 1.35, HBD 2, HBA 2, TPSA 49.3 A^2, one rotatable bond, one
+aromatic ring, Fsp3 0.12, QED 0.595, synthetic accessibility 1.41 of 10, no PAINS alerts and one Brenk
+alert; predicted high gastrointestinal absorption and likely blood-brain-barrier permeation; Lipinski,
+Veber and Egan passed, **Ghose failed**, lead-like yes; verdict "Drug-like (passes Ro5)". The Ghose
+failure is worth a sentence to the reader rather than a silent cross: Ghose requires a molecular weight
+of at least 160, and paracetamol weighs 151. The filter is reporting that the molecule is *small*, not
+that it is bad - the sort of distinction a non-specialist cannot be expected to make unaided, and which
+the panel should say out loud.
+
+**The ADMET-AI predictions were unavailable** in this environment: the `admet_ai` package is not
+installed in the checkout used for the example, and the machine-learning endpoints returned nothing.
+What matters is how that was reported. The result carried a verification block with status
+**`unavailable`**, method "ADMET-AI pretrained ML models", and applicability "not established for this
+molecule". It did not fall back to a heuristic and present the answer as if the model had run. A
+platform that mixes rule-based and learned predictions has to distinguish them under failure, and here
+it did.
+
+**Flux** (0.1 s) generated **80 metabolites** over two generations and ranked them, using a SMARTS rule
+set adapted from SyGMa [10]. Of the nine first-generation routes, the two ranked highest were
+**O-glucuronidation** (score 0.40) and **sulfation** (0.30) - which are, in that order, the two
+dominant clearance routes for paracetamol in humans. **Amide hydrolysis** to acetic acid and
+4-aminophenol was also found, correctly, as a minor route. Across all 40 reported metabolites the
+distribution was 11 phase I and 29 phase II, led by glucuronidation (15) and sulfation (10).
+
+Two things are wrong with that output, and both belong in the paper.
+
+First, **the route that matters most is missing.** Paracetamol's toxicology is dominated by
+CYP2E1-mediated oxidation to NAPQI (N-acetyl-p-benzoquinone imine), the reactive quinone imine
+responsible for hepatotoxicity in overdose. It is the single most clinically important fact about this
+molecule's metabolism, and it does not appear anywhere in the 80 predictions. The rule set performs
+aromatic hydroxylation, not the two-electron oxidation of a para-aminophenol to a quinone imine, so no
+rule can generate it. A user who asked Flux what the body does to paracetamol would be told about
+clearance and not about the hazard.
+
+Second, **one predicted structure is chemically malformed.** The amide-hydrolysis product is emitted as
+`[NH]c1ccc(O)cc1` - formula C6H6NO, carrying one unpaired electron - rather than 4-aminophenol,
+`Nc1ccc(O)cc1` (C6H7NO). The hydrolysis rule leaves the nitrogen with one hydrogen instead of two,
+producing an aminyl radical where it should produce a primary amine. The route is right; the structure
+written for it is not.
+
+**Orbit was skipped**, not failed: GFN2-xTB is installed in an isolated environment and was not present
+on the machine used for this example, so the frontier-orbital step was recorded as skipped with that
+reason. [AUTHORS: either run Orbit on the deployment where xTB is installed and add HOMO, LUMO and the
+gap here, or leave the step out of this example and say why.]
+
+Taken together, the two worked examples make the same point from opposite directions. The platform
+carries a request end to end, reports its own uncertainty, and writes down what it did - and the parts
+that are wrong are visible in the record precisely because the record exists.
 
 ## 5. Evaluation
 
@@ -303,6 +361,9 @@ Introduction.
    design. *Drug Discovery Today*. 2026. doi:10.1016/j.drudis.2026.104605
 9. Chhetri G. Closed-loop agentic artificial intelligence in drug discovery. *RSC Medicinal
    Chemistry*. 2026. doi:10.1039/d6md00319b
+10. Ridder L, Wagener M. SyGMa: combining expert knowledge and empirical scoring in the prediction of
+   metabolites. *ChemMedChem*. 2008;3(5):821-832. (Cited as the source of Flux's rule set by the
+   software itself; [AUTHORS: verify the DOI against the publisher record.])
 
 [AUTHORS - TOOL AND DATABASE CITATIONS STILL TO ADD. These are deliberately left blank rather than
 filled from memory, because a wrong volume or year in a reference list is the kind of error a reviewer
@@ -314,8 +375,10 @@ the titles above have been checked, these have not.]
 
 ## What this draft still needs
 
-1. **The second worked example** (section 4.2): a pasted SMILES through Fate and Flux, showing the
-   entry path that starts from a molecule rather than a disease.
+1. **Two defects found by worked example 2, to be recorded as protocol items, not quietly patched:**
+   Flux's rule set cannot generate NAPQI from paracetamol (no quinone-imine oxidation rule), and its
+   amide-hydrolysis rule emits an aminyl radical instead of a primary amine. The second is a
+   straightforward fix; both need a frozen test before and after.
 2. **The comparison paragraph in the Discussion**, setting MUMO against references [1]-[8] point by
    point: what each does better, and what MUMO adds.
 3. **Tool and database citations** (see the note in the References section). The nine papers cited in

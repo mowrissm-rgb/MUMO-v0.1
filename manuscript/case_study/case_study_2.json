@@ -1,0 +1,993 @@
+{
+  "input_smiles": "CC(=O)Nc1ccc(O)cc1",
+  "steps": [
+    {
+      "step": "resolve",
+      "status": "ok",
+      "result": {
+        "valid_smiles": true,
+        "canonical": "CC(=O)Nc1ccc(O)cc1",
+        "formula": "C8H9NO2",
+        "name_lookup": null
+      },
+      "seconds": 3.6
+    },
+    {
+      "step": "fate_druglikeness",
+      "status": "ok",
+      "result": {
+        "MW (g/mol)": 151.2,
+        "LogP": 1.35,
+        "H-bond donors": 2,
+        "H-bond acceptors": 2,
+        "TPSA (\u00c5\u00b2)": 49.3,
+        "Rotatable bonds": 1,
+        "Aromatic rings": 1,
+        "Fraction Csp3": 0.12,
+        "Heavy atoms": 11,
+        "Molar refractivity": 42.4,
+        "QED (0\u20131)": 0.595,
+        "Lipinski (Ro5)": "Pass",
+        "Veber": "Pass",
+        "Ghose": "Fail",
+        "Egan": "Pass",
+        "Lead-like": "Yes",
+        "Synthetic accessibility (1\u201310)": 1.41,
+        "PAINS alerts": 0,
+        "Brenk alerts": 1,
+        "GI absorption (pred.)": "High",
+        "BBB permeant (pred.)": "Likely",
+        "Verdict": "Drug-like (passes Ro5)",
+        "_verification": {
+          "schema_version": 1,
+          "status": "verified",
+          "result_kind": "prediction",
+          "input_smiles": "CC(=O)Nc1ccc(O)cc1",
+          "canonical_smiles": "CC(=O)Nc1ccc(O)cc1",
+          "method": "RDKit descriptors and heuristic rules",
+          "rdkit_version": "2025.09.6",
+          "endpoints": {
+            "MW (g/mol)": {
+              "status": "computed",
+              "value": 151.2,
+              "unit": "g/mol"
+            },
+            "LogP": {
+              "status": "computed",
+              "value": 1.35,
+              "unit": "dimensionless"
+            },
+            "H-bond donors": {
+              "status": "computed",
+              "value": 2,
+              "unit": "count"
+            },
+            "H-bond acceptors": {
+              "status": "computed",
+              "value": 2,
+              "unit": "count"
+            },
+            "TPSA (\u00c5\u00b2)": {
+              "status": "computed",
+              "value": 49.3,
+              "unit": "\u00c5\u00b2"
+            },
+            "Rotatable bonds": {
+              "status": "computed",
+              "value": 1,
+              "unit": "count"
+            },
+            "Aromatic rings": {
+              "status": "computed",
+              "value": 1,
+              "unit": "count"
+            },
+            "Fraction Csp3": {
+              "status": "computed",
+              "value": 0.12,
+              "unit": "fraction"
+            },
+            "Heavy atoms": {
+              "status": "computed",
+              "value": 11,
+              "unit": "count"
+            },
+            "Molar refractivity": {
+              "status": "computed",
+              "value": 42.4,
+              "unit": "unknown"
+            },
+            "QED (0\u20131)": {
+              "status": "computed",
+              "value": 0.595,
+              "unit": "score (0\u20131)"
+            },
+            "Lipinski (Ro5)": {
+              "status": "computed",
+              "value": "Pass",
+              "unit": "rule outcome"
+            },
+            "Veber": {
+              "status": "computed",
+              "value": "Pass",
+              "unit": "rule outcome"
+            },
+            "Ghose": {
+              "status": "computed",
+              "value": "Fail",
+              "unit": "rule outcome"
+            },
+            "Egan": {
+              "status": "computed",
+              "value": "Pass",
+              "unit": "rule outcome"
+            },
+            "Lead-like": {
+              "status": "computed",
+              "value": "Yes",
+              "unit": "rule outcome"
+            },
+            "Synthetic accessibility (1\u201310)": {
+              "status": "computed",
+              "value": 1.41,
+              "unit": "score (1\u201310)"
+            },
+            "PAINS alerts": {
+              "status": "computed",
+              "value": 0,
+              "unit": "count"
+            },
+            "Brenk alerts": {
+              "status": "computed",
+              "value": 1,
+              "unit": "count"
+            },
+            "GI absorption (pred.)": {
+              "status": "predicted",
+              "value": "High",
+              "unit": "unknown"
+            },
+            "BBB permeant (pred.)": {
+              "status": "predicted",
+              "value": "Likely",
+              "unit": "unknown"
+            },
+            "Verdict": {
+              "status": "computed",
+              "value": "Drug-like (passes Ro5)",
+              "unit": "rule summary"
+            }
+          },
+          "verification_scope": "Recorded local calculation and rule execution; not experimental validation."
+        }
+      },
+      "seconds": 0.3
+    },
+    {
+      "step": "fate_admet_ml",
+      "status": "ok",
+      "result": {
+        "_error": "ADMET-AI unavailable: No module named 'admet_ai'",
+        "_verification": {
+          "schema_version": 1,
+          "status": "unavailable",
+          "result_kind": "prediction",
+          "input_smiles": "CC(=O)Nc1ccc(O)cc1",
+          "canonical_smiles": "CC(=O)Nc1ccc(O)cc1",
+          "method": "ADMET-AI pretrained ML models",
+          "model_version": "unknown",
+          "applicability": "not established for this molecule",
+          "weights_fingerprint": "unavailable",
+          "endpoints": {
+            "Caco-2 permeability (logPapp)": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "log10(cm/s)",
+              "kind": "reg"
+            },
+            "HIA \u2014 intestinal absorption": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "Oral bioavailability": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "P-gp inhibitor": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "Aqueous solubility (logS)": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "log10(mol/L)",
+              "kind": "reg"
+            },
+            "BBB penetration": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "Plasma protein binding (%)": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "%",
+              "kind": "reg"
+            },
+            "Vol. of distribution (VDss)": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "log10(L/kg)",
+              "kind": "reg"
+            },
+            "CYP1A2 inhibitor": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "CYP2C19 inhibitor": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "CYP2C9 inhibitor": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "CYP2D6 inhibitor": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "CYP3A4 inhibitor": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "Hepatocyte clearance": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "unknown",
+              "kind": "reg"
+            },
+            "Half-life": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "unknown",
+              "kind": "reg"
+            },
+            "hERG blocker (cardiotox)": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "Ames mutagenicity": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "DILI (liver injury)": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "Clinical toxicity": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "Carcinogenicity": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            },
+            "Acute toxicity (LD50)": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "unknown",
+              "kind": "reg"
+            },
+            "Skin reaction": {
+              "status": "unavailable",
+              "value": null,
+              "unit": "probability (0\u20131)",
+              "kind": "prob"
+            }
+          },
+          "verification_scope": "Recorded model execution and output validation; not experimental validation.",
+          "error": "ADMET-AI unavailable: No module named 'admet_ai'"
+        }
+      },
+      "seconds": 0.5
+    },
+    {
+      "step": "flux_metabolites",
+      "status": "ok",
+      "result": {
+        "parent": "CC(=O)Nc1ccc(O)cc1",
+        "n_generated": 80,
+        "metabolites": [
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)Nc1ccc(O)cc1",
+            "generation": 1,
+            "score": 0.4,
+            "pathway": [
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(O)cc1O",
+            "name": "Aromatic hydroxylation",
+            "phase": "I",
+            "note": "A CYP enzyme adds -OH to an aromatic ring, the commonest phase I step.",
+            "parent": "CC(=O)Nc1ccc(O)cc1",
+            "generation": 1,
+            "score": 0.3,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[cH:1]>>[c:1][OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(O)c(O)c1",
+            "name": "Aromatic hydroxylation",
+            "phase": "I",
+            "note": "A CYP enzyme adds -OH to an aromatic ring, the commonest phase I step.",
+            "parent": "CC(=O)Nc1ccc(O)cc1",
+            "generation": 1,
+            "score": 0.3,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[cH:1]>>[c:1][OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OS(=O)(=O)O)cc1",
+            "name": "Sulfation",
+            "phase": "II",
+            "note": "SULT attaches sulfate; competes with glucuronidation, saturates sooner.",
+            "parent": "CC(=O)Nc1ccc(O)cc1",
+            "generation": 1,
+            "score": 0.3,
+            "pathway": [
+              "Sulfation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]S(=O)(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "O=C(CO)Nc1ccc(O)cc1",
+            "name": "Methyl hydroxylation",
+            "phase": "I",
+            "note": "A C-methyl group is oxidised to a hydroxymethyl group.",
+            "parent": "CC(=O)Nc1ccc(O)cc1",
+            "generation": 1,
+            "score": 0.2,
+            "pathway": [
+              "Methyl hydroxylation (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[CH3;$([CH3][#6]):1]>>[CH2:1][OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)N(c1ccc(O)cc1)C1OC(C(=O)O)C(O)C(O)C1O",
+            "name": "N-glucuronidation",
+            "phase": "II",
+            "note": "Glucuronic acid attached to nitrogen instead.",
+            "parent": "CC(=O)Nc1ccc(O)cc1",
+            "generation": 1,
+            "score": 0.18,
+            "pathway": [
+              "N-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[NX3H1:1]>>[NX3:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)OC3OC(C(=O)O)C(O)C(O)C3O)C(O)C(O)C2O)cc1",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.16,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(OC3OC(C(=O)O)C(O)C(O)C3O)C(O)C2O)cc1",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.16,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(OC3OC(C(=O)O)C(O)C(O)C3O)C2O)cc1",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.16,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.16,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)O",
+            "name": "Amide hydrolysis",
+            "phase": "I",
+            "note": "An amidase splits the amide into an acid and an amine.",
+            "parent": "CC(=O)Nc1ccc(O)cc1",
+            "generation": 1,
+            "score": 0.15,
+            "pathway": [
+              "Amide hydrolysis (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[CX3:1](=O)[NX3:2]>>[CX3:1](=O)[OX2H].[NX3H:2]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "[NH]c1ccc(O)cc1",
+            "name": "Amide hydrolysis",
+            "phase": "I",
+            "note": "An amidase splits the amide into an acid and an amine.",
+            "parent": "CC(=O)Nc1ccc(O)cc1",
+            "generation": 1,
+            "score": 0.15,
+            "pathway": [
+              "Amide hydrolysis (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[CX3:1](=O)[NX3:2]>>[CX3:1](=O)[OX2H].[NX3H:2]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "COc1ccc(NC(C)=O)cc1",
+            "name": "Methylation",
+            "phase": "II",
+            "note": "COMT methylates a phenol, notably on catechols.",
+            "parent": "CC(=O)Nc1ccc(O)cc1",
+            "generation": 1,
+            "score": 0.12,
+            "pathway": [
+              "Methylation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1][c:2]>>[OX2:1]([CH3])[c:2]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(O)cc1OC1OC(C(=O)O)C(O)C(O)C1O",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)Nc1ccc(O)cc1O",
+            "generation": 2,
+            "score": 0.12,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1O",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)Nc1ccc(O)cc1O",
+            "generation": 2,
+            "score": 0.12,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(O)c(OC2OC(C(=O)O)C(O)C(O)C2O)c1",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)Nc1ccc(O)c(O)c1",
+            "generation": 2,
+            "score": 0.12,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)c(O)c1",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)Nc1ccc(O)c(O)c1",
+            "generation": 2,
+            "score": 0.12,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)OS(=O)(=O)O)C(O)C(O)C2O)cc1",
+            "name": "Sulfation",
+            "phase": "II",
+            "note": "SULT attaches sulfate; competes with glucuronidation, saturates sooner.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.12,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "Sulfation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]S(=O)(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(OS(=O)(=O)O)C(O)C2O)cc1",
+            "name": "Sulfation",
+            "phase": "II",
+            "note": "SULT attaches sulfate; competes with glucuronidation, saturates sooner.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.12,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "Sulfation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]S(=O)(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(OS(=O)(=O)O)C2O)cc1",
+            "name": "Sulfation",
+            "phase": "II",
+            "note": "SULT attaches sulfate; competes with glucuronidation, saturates sooner.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.12,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "Sulfation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]S(=O)(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2OS(=O)(=O)O)cc1",
+            "name": "Sulfation",
+            "phase": "II",
+            "note": "SULT attaches sulfate; competes with glucuronidation, saturates sooner.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.12,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "Sulfation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]S(=O)(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OS(=O)(=O)OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)Nc1ccc(OS(=O)(=O)O)cc1",
+            "generation": 2,
+            "score": 0.12,
+            "pathway": [
+              "Sulfation (phase II)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(O)c(O)c1O",
+            "name": "Aromatic hydroxylation",
+            "phase": "I",
+            "note": "A CYP enzyme adds -OH to an aromatic ring, the commonest phase I step.",
+            "parent": "CC(=O)Nc1ccc(O)cc1O",
+            "generation": 2,
+            "score": 0.09,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "Aromatic hydroxylation (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[cH:1]>>[c:1][OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1c(O)cc(O)cc1O",
+            "name": "Aromatic hydroxylation",
+            "phase": "I",
+            "note": "A CYP enzyme adds -OH to an aromatic ring, the commonest phase I step.",
+            "parent": "CC(=O)Nc1ccc(O)cc1O",
+            "generation": 2,
+            "score": 0.09,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "Aromatic hydroxylation (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[cH:1]>>[c:1][OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1cc(O)c(O)cc1O",
+            "name": "Aromatic hydroxylation",
+            "phase": "I",
+            "note": "A CYP enzyme adds -OH to an aromatic ring, the commonest phase I step.",
+            "parent": "CC(=O)Nc1ccc(O)cc1O",
+            "generation": 2,
+            "score": 0.09,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "Aromatic hydroxylation (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[cH:1]>>[c:1][OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(O)cc1OS(=O)(=O)O",
+            "name": "Sulfation",
+            "phase": "II",
+            "note": "SULT attaches sulfate; competes with glucuronidation, saturates sooner.",
+            "parent": "CC(=O)Nc1ccc(O)cc1O",
+            "generation": 2,
+            "score": 0.09,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "Sulfation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]S(=O)(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OS(=O)(=O)O)cc1O",
+            "name": "Sulfation",
+            "phase": "II",
+            "note": "SULT attaches sulfate; competes with glucuronidation, saturates sooner.",
+            "parent": "CC(=O)Nc1ccc(O)cc1O",
+            "generation": 2,
+            "score": 0.09,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "Sulfation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]S(=O)(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1cc(O)c(O)c(O)c1",
+            "name": "Aromatic hydroxylation",
+            "phase": "I",
+            "note": "A CYP enzyme adds -OH to an aromatic ring, the commonest phase I step.",
+            "parent": "CC(=O)Nc1ccc(O)c(O)c1",
+            "generation": 2,
+            "score": 0.09,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "Aromatic hydroxylation (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[cH:1]>>[c:1][OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(O)c(OS(=O)(=O)O)c1",
+            "name": "Sulfation",
+            "phase": "II",
+            "note": "SULT attaches sulfate; competes with glucuronidation, saturates sooner.",
+            "parent": "CC(=O)Nc1ccc(O)c(O)c1",
+            "generation": 2,
+            "score": 0.09,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "Sulfation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]S(=O)(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OS(=O)(=O)O)c(O)c1",
+            "name": "Sulfation",
+            "phase": "II",
+            "note": "SULT attaches sulfate; competes with glucuronidation, saturates sooner.",
+            "parent": "CC(=O)Nc1ccc(O)c(O)c1",
+            "generation": 2,
+            "score": 0.09,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "Sulfation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]S(=O)(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OS(=O)(=O)OS(=O)(=O)O)cc1",
+            "name": "Sulfation",
+            "phase": "II",
+            "note": "SULT attaches sulfate; competes with glucuronidation, saturates sooner.",
+            "parent": "CC(=O)Nc1ccc(OS(=O)(=O)O)cc1",
+            "generation": 2,
+            "score": 0.09,
+            "pathway": [
+              "Sulfation (phase II)",
+              "Sulfation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]S(=O)(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "O=C(COC1OC(C(=O)O)C(O)C(O)C1O)Nc1ccc(O)cc1",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "O=C(CO)Nc1ccc(O)cc1",
+            "generation": 2,
+            "score": 0.08,
+            "pathway": [
+              "Methyl hydroxylation (phase I)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "O=C(CO)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "name": "Methyl hydroxylation",
+            "phase": "I",
+            "note": "A C-methyl group is oxidised to a hydroxymethyl group.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.08,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "Methyl hydroxylation (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[CH3;$([CH3][#6]):1]>>[CH2:1][OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)Nc1ccc(OC2OC(C(=O)NCC(=O)O)C(O)C(O)C2O)cc1",
+            "name": "Glycine conjugation",
+            "phase": "II",
+            "note": "A carboxylic acid is conjugated with glycine.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.08,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "Glycine conjugation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[CX3:1](=O)[OX2H]>>[CX3:1](=O)NCC(=O)[OX2H]",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)N(c1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1)C1OC(C(=O)O)C(O)C(O)C1O",
+            "name": "N-glucuronidation",
+            "phase": "II",
+            "note": "Glucuronic acid attached to nitrogen instead.",
+            "parent": "CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1",
+            "generation": 2,
+            "score": 0.072,
+            "pathway": [
+              "O-glucuronidation (phase II)",
+              "N-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[NX3H1:1]>>[NX3:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)N(c1ccc(O)cc1)C1OC(C(=O)OC2OC(C(=O)O)C(O)C(O)C2O)C(O)C(O)C1O",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)N(c1ccc(O)cc1)C1OC(C(=O)O)C(O)C(O)C1O",
+            "generation": 2,
+            "score": 0.072,
+            "pathway": [
+              "N-glucuronidation (phase II)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)N(c1ccc(O)cc1)C1OC(C(=O)O)C(OC2OC(C(=O)O)C(O)C(O)C2O)C(O)C1O",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)N(c1ccc(O)cc1)C1OC(C(=O)O)C(O)C(O)C1O",
+            "generation": 2,
+            "score": 0.072,
+            "pathway": [
+              "N-glucuronidation (phase II)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)N(c1ccc(O)cc1)C1OC(C(=O)O)C(O)C(OC2OC(C(=O)O)C(O)C(O)C2O)C1O",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)N(c1ccc(O)cc1)C1OC(C(=O)O)C(O)C(O)C1O",
+            "generation": 2,
+            "score": 0.072,
+            "pathway": [
+              "N-glucuronidation (phase II)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "CC(=O)N(c1ccc(O)cc1)C1OC(C(=O)O)C(O)C(O)C1OC1OC(C(=O)O)C(O)C(O)C1O",
+            "name": "O-glucuronidation",
+            "phase": "II",
+            "note": "UGT attaches glucuronic acid to a hydroxyl \u2014 the main clearance route.",
+            "parent": "CC(=O)N(c1ccc(O)cc1)C1OC(C(=O)O)C(O)C(O)C1O",
+            "generation": 2,
+            "score": 0.072,
+            "pathway": [
+              "N-glucuronidation (phase II)",
+              "O-glucuronidation (phase II)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[OX2H:1]>>[OX2:1]C1OC(C(=O)[OX2H])C(O)C(O)C1O",
+            "structure_validated": true
+          },
+          {
+            "smiles": "O=C(CO)Nc1ccc(O)cc1O",
+            "name": "Methyl hydroxylation",
+            "phase": "I",
+            "note": "A C-methyl group is oxidised to a hydroxymethyl group.",
+            "parent": "CC(=O)Nc1ccc(O)cc1O",
+            "generation": 2,
+            "score": 0.06,
+            "pathway": [
+              "Aromatic hydroxylation (phase I)",
+              "Methyl hydroxylation (phase I)"
+            ],
+            "result_kind": "predicted metabolite",
+            "rule_smarts": "[CH3;$([CH3][#6]):1]>>[CH2:1][OX2H]",
+            "structure_validated": true
+          }
+        ],
+        "citation": "Rule set adapted from Ridder, L. & Wagener, M. SyGMa: Combining Expert Knowledge and Empirical Scoring in the Prediction of Metabolites. ChemMedChem 2008, 3(5), 821-832.",
+        "_verification": {
+          "schema_version": 1,
+          "status": "verified",
+          "result_kind": "prediction",
+          "input_smiles": "CC(=O)Nc1ccc(O)cc1",
+          "canonical_smiles": "CC(=O)Nc1ccc(O)cc1",
+          "method": "RDKit reaction SMARTS metabolic rules",
+          "rdkit_version": "2025.09.6",
+          "rule_set": "Rule set adapted from Ridder, L. & Wagener, M. SyGMa: Combining Expert Knowledge and Empirical Scoring in the Prediction of Metabolites. ChemMedChem 2008, 3(5), 821-832.",
+          "rule_failures": [],
+          "settings": {
+            "depth": 2,
+            "min_score": 0.01,
+            "max_results": 40
+          },
+          "verification_scope": "Recorded local rule execution and product structure validation; not experimental validation."
+        }
+      },
+      "seconds": 0.1
+    },
+    {
+      "step": "flux_summary",
+      "status": "ok",
+      "result": "Parent: CC(=O)Nc1ccc(O)cc1\n40 metabolites shown (11 phase I, 29 phase II) of 80 generated.\n- CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2O)cc1 | O-glucuronidation (phase II) | score 0.4 | route: O-glucuronidation (phase II)\n- CC(=O)Nc1ccc(O)cc1O | Aromatic hydroxylation (phase I) | score 0.3 | route: Aromatic hydroxylation (phase I)\n- CC(=O)Nc1ccc(O)c(O)c1 | Aromatic hydroxylation (phase I) | score 0.3 | route: Aromatic hydroxylation (phase I)\n- CC(=O)Nc1ccc(OS(=O)(=O)O)cc1 | Sulfation (phase II) | score 0.3 | route: Sulfation (phase II)\n- O=C(CO)Nc1ccc(O)cc1 | Methyl hydroxylation (phase I) | score 0.2 | route: Methyl hydroxylation (phase I)\n- CC(=O)N(c1ccc(O)cc1)C1OC(C(=O)O)C(O)C(O)C1O | N-glucuronidation (phase II) | score 0.18 | route: N-glucuronidation (phase II)\n- CC(=O)Nc1ccc(OC2OC(C(=O)OC3OC(C(=O)O)C(O)C(O)C3O)C(O)C(O)C2O)cc1 | O-glucuronidation (phase II) | score 0.16 | route: O-glucuronidation (phase II) -> O-glucuronidation (phase II)\n- CC(=O)Nc1ccc(OC2OC(C(=O)O)C(OC3OC(C(=O)O)C(O)C(O)C3O)C(O)C2O)cc1 | O-glucuronidation (phase II) | score 0.16 | route: O-glucuronidation (phase II) -> O-glucuronidation (phase II)\n- CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(OC3OC(C(=O)O)C(O)C(O)C3O)C2O)cc1 | O-glucuronidation (phase II) | score 0.16 | route: O-glucuronidation (phase II) -> O-glucuronidation (phase II)\n- CC(=O)Nc1ccc(OC2OC(C(=O)O)C(O)C(O)C2OC2OC(C(=O)O)C(O)C(O)C2O)cc1 | O-glucuronidation (phase II) | score 0.16 | route: O-glucuronidation (phase II) -> O-glucuronidation (phase II)\n- CC(=O)O | Amide hydrolysis (phase I) | score 0.15 | route: Amide hydrolysis (phase I)\n- [NH]c1ccc(O)cc1 | Amide hydrolysis (phase I) | score 0.15 | route: Amide hydrolysis (phase I)",
+      "seconds": 0.0
+    },
+    {
+      "step": "orbit",
+      "status": "skipped",
+      "error": "GFN2-xTB binary not found on this machine"
+    }
+  ]
+}
