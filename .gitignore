@@ -37,5 +37,4 @@ bin/mdenv/
 bin/blast/
 manuscript/case_study/work/
 manuscript/case_study/_run.log
-manuscript/figures/screens/
 manuscript/figures/_streamlit.log

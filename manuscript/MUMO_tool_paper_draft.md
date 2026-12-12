@@ -82,11 +82,69 @@ Python; Streamlit front end; Supabase for optional sign-in and cross-device hist
 
 ## 3. The web interface
 
-[FIGURE 3 — annotated screenshots, panels (A)–(D): (A) the chat entry with the workflow menu; (B) a target result panel (evidence table); (C) a docking result with the 3D viewer and contact list; (D) the exported report. **Screenshots not yet captured — see the note at the end of this file.**]
+MUMO is used through a browser; nothing is installed. This section walks through what a visitor sees,
+in the order they meet it. Every panel reproduced here is a capture of the running public service,
+unretouched.
 
-[FIGURE 4 — a single conversation shown end to end: the user's request, MUMO's clarifying question, the workflows it chose, and the panel it produced. **To capture.**]
+### 3.1 The front door
 
-Text to write once the screenshots exist, in the manner of CB-Dock2: walk the reader through the panels in order, saying what each control does and what the user sees.
+**Figure 3** shows the landing page (`figures/screens/app_landing_hero.jpg`). It states what the
+platform does in one line - from a disease to a docked molecule - and names the engines behind it
+rather than hiding them: AutoDock Vina 1.2, ADMET-AI predictions, free and open. Panel B of the same
+figure (`app_landing_pipeline.jpg`) is the five-stage pipeline of section 2.1 as the service presents
+it to users: **Describe > Resolve > Dock > Analyse > Explain & export**.
+
+### 3.2 The chat
+
+**Figure 4A** (`app_chat_entry.jpg`) shows the entry screen. There is one prompt - *What would you like
+to investigate?* - one message box, and three shortcut buttons for the workflows users reach for most
+(Docking setup, Fate ADME, Orbit HOMO/LUMO). A left sidebar keeps previous sessions, so a conversation
+can be returned to. There are no forms, no required fields and no order the user must follow: the
+request is a sentence.
+
+### 3.3 Watching a run
+
+Docking takes minutes, and MUMO says so while it works. **Figure 4B** (`app_run_progress.jpg`) is the
+progress panel during a live run: which ligand is being docked and how far through the list it is
+(*Docking MLi-2 (1/1)*), a pocket check reporting how many receptor atoms fall inside the search box
+(532 here), elapsed time, and a statement that the worker runs independently of the browser tab, so a
+closed laptop does not lose the run.
+
+### 3.4 Reading a result
+
+**Figure 4C** (`app_dock_results.jpg`) is the result panel for that run. MUMO reports the best Vina
+affinity, an estimated Ki, ligand efficiency, a Vinardo rescore and whether the two scoring functions
+agree, pose consistency across replicas, interaction and hydrogen-bond counts, and - set apart from the
+numbers - its own **confidence** and **reliability** verdicts. Below the table a method line records the
+settings used: exhaustiveness 16, three replicas, and how the search box was placed. Beside it sit the
+exports: run evidence as JSON, the results as CSV, the docked complex, ligand and receptor as
+PDB/SDF/MOL2 for PyMOL, Maestro or Discovery Studio, and a full .docx report.
+
+**Figure 5** is the pose. Panel A (`app_pose_3d_site.jpg`) is the interactive 3D viewer zoomed to the
+binding site, with the docked ligand in sticks and each detected contact drawn as a dashed connector to
+its labelled residue; panel B (`app_interactions_2d.jpg`) is the matching 2D interaction map, with the
+ligand's structure and a coloured circle for each contacting residue. Both views are generated from one
+analysis, so the residues and counts in the diagram, the viewer and the results table cannot disagree -
+a failure mode common enough in docking write-ups to be worth designing out.
+
+### 3.5 What the interface refuses to do
+
+The run reproduced in Figures 4 and 5 is instructive, and it is the real output, not a chosen one. Asked
+to *find a target for Parkinson disease and dock the strongest known ligand against it*, MUMO resolved
+the target to LRRK2, chose the potent LRRK2 inhibitor **MLi-2**, placed its search box on the
+UniProt-annotated active site (53 residues), and docked three replicas at exhaustiveness 16. The result:
+best affinity **-4.202 kcal/mol**, estimated Ki **831.60 uM**, ligand efficiency 0.15, Vinardo rescore
+-2.997 kcal/mol with both functions agreeing, **2 of 6 poses** consistent, and one contact - a hydrogen
+bond to GLN2127(A).
+
+MLi-2 is a sub-nanomolar LRRK2 inhibitor. A docking score of -4.2 kcal/mol and a predicted Ki in the
+hundreds of micromolar is not a description of that molecule's real affinity; it is what default blind
+docking returns when the box is placed from a sequence annotation rather than a known pocket. What
+matters for a platform aimed at non-specialists is what MUMO then displayed: confidence **"Lower"**,
+reliability **"Low"**, and the replicate spread (-2.382 +/- 1.417 kcal/mol) printed beside the best
+score. It did not announce a hit. The interface is built so that a weak, inconsistent result looks weak
+and inconsistent to a reader who does not know how to interrogate a docking score - which is the
+audience most likely to be misled by one.
 
 ## 4. Worked examples
 
