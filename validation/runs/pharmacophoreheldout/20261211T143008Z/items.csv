@@ -1,0 +1,41 @@
+auc,error,ligand,n_matched,n_pockets,own_matched,own_score,pdb,protein_centroid_distance,seconds,status,top3_best_centre_distance,top_pocket_centre_distance,top_pocket_nearest_point_distance
+0.5,,MTA,0,3,False,,3FUW,13.54,118.6,OK,7.67,7.67,0.47
+0.5,,JP3,0,3,False,,3PX9,7.7,118.8,OK,5.79,5.79,0.62
+0.5,,0CO,0,3,False,,3CS6,8.5,135.8,OK,1.83,1.83,0.44
+0.5,,LMC,0,3,False,,4QGX,14.99,118.8,OK,13.5,13.5,2.31
+0.5,,7QN,0,3,False,,5FQT,12.25,126.0,OK,4.06,4.06,0.78
+0.5,,SAM,0,3,False,,2NYU,9.86,125.3,OK,4.99,4.99,0.66
+0.5,,VS4,0,3,False,,1F2C,13.18,117.5,OK,7.12,7.12,0.72
+0.5,,T75,0,3,False,,6ANL,13.18,122.4,OK,8.29,8.29,0.22
+0.5,,YP6,0,3,False,,5MYS,8.54,120.4,OK,4.12,4.12,0.51
+0.5,,COD,0,3,False,,3RBA,6.4,110.3,OK,4.36,4.36,0.62
+0.5,,IW6,0,3,False,,3IMW,13.44,106.4,OK,12.08,12.08,9.22
+0.5,,C63,0,3,False,,4OUK,15.03,125.9,OK,2.89,2.89,1.3
+0.4744,,ISX,2,3,False,,2BVD,9.37,115.1,OK,7.57,7.57,0.83
+0.5,,N17,0,3,False,,5EKO,8.42,119.7,OK,4.44,4.44,0.22
+0.5,,F5P,0,3,False,,6CI4,9.13,125.0,OK,7.83,7.83,1.25
+0.5,,DS4,0,3,False,,3W0Y,8.33,121.7,OK,1.94,1.94,0.69
+0.5,,2KB,0,3,False,,5GT4,8.09,118.5,OK,1.74,1.74,0.46
+0.5,,96Y,0,3,False,,5V82,11.04,126.7,OK,8.34,8.34,0.39
+0.5,,GHK,0,3,False,,6HOD,12.95,119.1,OK,4.4,4.4,0.46
+0.5,,AMP,0,3,False,,2UV7,9.22,120.1,OK,10.31,10.31,0.94
+0.5,,L57,0,3,False,,5E4O,13.2,367.7,OK,12.63,12.63,8.27
+0.5,,73S,0,3,False,,5LRL,7.31,3221.2,OK,0.87,0.87,0.54
+0.5,,SAM,0,3,False,,6P3N,7.71,36425.6,OK,5.21,5.21,0.73
+0.5,,QUE,0,3,False,,5AUW,9.82,282.0,OK,4.23,4.23,0.38
+0.5,,SSA,0,3,False,,1TKG,8.7,233.1,OK,0.62,0.62,1.06
+0.5,,IHP,0,3,False,,6ES8,27.3,398.1,OK,15.8,31.05,27.13
+0.5,,DJR,0,3,False,,3I7E,12.41,439.8,OK,5.94,16.07,7.44
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,673,,,,,3ACX,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,QLW,,,,,4CGA,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,RLI,,,,,4DUH,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,G9F,,,,,3KI1,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,27I,,,,,5ZA8,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,990,,,,,4U93,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,2AX,,,,,4MNS,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,DEF,,,,,1K2V,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,8BD,,,,,3GS7,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,B49,,,,,3G0E,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,BLA,,,,,5VIQ,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,XLB,,,,,5U4E,,0.0,ERROR,,,
+,URLError: <urlopen error [Errno 11001] getaddrinfo failed>,F6P,,,,,5ET8,,0.0,ERROR,,,

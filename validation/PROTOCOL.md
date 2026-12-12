@@ -701,6 +701,16 @@ Frozen before any run on the held-out set. Code: repository `mumo-pharmacophore-
 
 **Known limits.** Cross-target decoys are real ligands, not property-matched decoys: size and polarity differences can be exploited, which the size baselines expose. Only the top pocket is used. Complexes are single-chain, single-ligand, high-resolution structures. The library is 40 compounds, so one target's AUC takes only 40 distinct values. Metal sites, backbone-driven binding (kinase hinge) and covalent ligands are known weak spots of the package and are not excluded.
 
+**Result of v2.0 (run `runs/pharmacophoreheldout/20261211T143008Z`, code `4187616` in `mumo-pharmacophore-corrected`).** **Three of four checks fail; the agent does not pass this test.**
+- **PP1 fails: 6 of 40 = 0.15** (Wilson 95% interval 0.07 to 0.29; floor 0.50). The Atlas detector scored 13 of 40 on the same set under the same metric. Top-3 success is also 6 of 40. The lenient nearest-point measure is 23 of 40, which says the detector finds some pocket points near the ligand but ranks the wrong pocket first.
+- **PP2 passes, trivially: 6 against 0** for the protein-centroid baseline. The baseline was zero, so this is a weak pass.
+- **PP3 fails: a pocket was returned for 27 of 40 = 0.675** (floor 0.90).
+- **PP4 fails: mean own-ligand AUC 0.499** (bootstrap 95% interval 0.498 to 0.500). **No target's own ligand was matched by its model** (0 of 40); one complex (2BVD) matched two decoys and ranked its own ligand below them. The size baselines give 0.52 (larger first) and 0.48 (smaller first), so the pharmacophore adds nothing over ranking by size, and its score is the AUC of a method that almost never matched anything.
+- **13 complexes ended in a network error, not in the agent.** The machine lost DNS resolution partway through the run (`getaddrinfo failed` at 0.0 s) and the last 13 complexes (3ACX, 4CGA, 4DUH, 3KI1, 5ZA8, 4U93, 4MNS, 1K2V, 3GS7, 3G0E, 5VIQ, 5U4E, 5ET8) never fetched their structures. Under the counting rule they count as failures and are not replaced, so PP1 and PP3 above are the result of record. The verdict does not depend on them: on the 27 complexes that ran, PP1 is 6 of 27 = 0.22 and PP4 is unchanged. A re-run of these 13 is recorded below as post-hoc and is not pooled.
+- Three complexes missed the 4.0 angstrom line narrowly (5FQT 4.06, 5MYS 4.12, 3RBA 4.36). The threshold was not moved.
+
+**Consequence.** The held-out result agrees with the development signals (1IEP no match in any configuration, ERK2 pilot negative) and with the smoke test (AUC 0.28 on 1EVE): the pocket ranking is weak and the pharmacophore step rarely matches a known ligand. The package is therefore **not validated, and the manuscript reports it as a negative result and as not wired into MUMO**. The inverted-label bug found before this run is the finding that changed earlier statements about the engine. No code was changed after the run.
+
 ## Version 1.8: Pose ligand choice after the cofactor rule, on fresh complexes
 
 Frozen before any run of this check. Tag `validation-protocol-v1.8`.

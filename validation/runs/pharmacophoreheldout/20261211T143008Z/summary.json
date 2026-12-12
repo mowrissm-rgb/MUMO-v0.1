@@ -1,0 +1,136 @@
+{
+ "protocol": "MUMO validation/PROTOCOL.md Version 2.0",
+ "started_utc": "2026-12-12T02:39:49.640311+00:00",
+ "n_complexes": 40,
+ "dcc_threshold_a": 4.0,
+ "PP1": {
+  "success_top_pocket_centre": 6,
+  "rate": 0.15,
+  "wilson95": [
+   0.07061091708507435,
+   0.2907262603902003
+  ],
+  "floor": 0.5,
+  "passed": false
+ },
+ "PP2": {
+  "protein_centroid_successes": 0,
+  "detector_successes": 6,
+  "passed": true
+ },
+ "PP3": {
+  "pockets_returned": 27,
+  "rate": 0.675,
+  "floor": 0.9,
+  "passed": false
+ },
+ "PP4": {
+  "mean_auc": 0.49935897435897436,
+  "bootstrap95": [
+   0.4980769230769231,
+   0.5
+  ],
+  "passed": false
+ },
+ "recorded": {
+  "top3_success": 6,
+  "nearest_point_success": 23,
+  "size_baseline_mean_auc_larger_first": 0.5211538461538462,
+  "size_baseline_mean_auc_smaller_first": 0.4788461538461538,
+  "own_ligand_matched_count": 0,
+  "errors": [
+   {
+    "pdb": "3ACX",
+    "ligand": "673",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "4CGA",
+    "ligand": "QLW",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "4DUH",
+    "ligand": "RLI",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "3KI1",
+    "ligand": "G9F",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "5ZA8",
+    "ligand": "27I",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "4U93",
+    "ligand": "990",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "4MNS",
+    "ligand": "2AX",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "1K2V",
+    "ligand": "DEF",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "3GS7",
+    "ligand": "8BD",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "3G0E",
+    "ligand": "B49",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "5VIQ",
+    "ligand": "BLA",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "5U4E",
+    "ligand": "XLB",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   },
+   {
+    "pdb": "5ET8",
+    "ligand": "F6P",
+    "status": "ERROR",
+    "error": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+    "seconds": 0.0
+   }
+  ],
+  "atlas_detector_of_record": "13/40 within 4 A (protocol v1.4)"
+ }
+}
