@@ -1,0 +1,159 @@
+# MUMO: a chat-first multi-agent platform that runs a drug-discovery workflow from one conversation
+
+**Authors:** [AUTHOR LIST TO BE SUPPLIED]
+**Affiliations:** [TO BE SUPPLIED]
+**Corresponding author:** [TO BE SUPPLIED]
+**Target journal:** [TO BE DECIDED — written to the shape used by software and web-server papers; see `PATTERN_ANALYSIS.md`]
+**Draft:** v2, 2026-12-12. Replaces the validation-first draft (`MUMO_1.0_draft.md`), which becomes the Evaluation section and the supplement.
+**Live service:** https://mowriss-mumo.hf.space — **Code:** [REPOSITORY URL TO BE CONFIRMED]
+
+---
+
+## Abstract
+
+Computer-aided drug discovery is carried out in pieces. A target comes from one web service, its ligands from another, a structure from a third, docking from a desktop program, contacts from a plugin, ADMET from a server, and the report is assembled by hand. Each handover costs a file conversion and a chance to make a mistake, and no single record says what was actually run.
+
+We present **MUMO**, a chat-first platform in which **eleven workflows** — target discovery, ligand retrieval, structure preparation and validation, docking, interaction profiling, molecular dynamics, quantum orbital calculations, ADMET, metabolism, protein-interaction networks and reporting — are driven from **one conversation**. A request in plain language is parsed, routed to the workflows it needs, and run in order; the result appears in a panel beside the chat and in a run-evidence file that records every call, tool version and file hash. Each workflow is backed by an established tool (AutoDock Vina, OpenMM, GFN2-xTB, RDKit, ADMET-AI, BLAST+, ProLIF) or a public database (Open Targets, ChEMBL, STRING, UniProt, AlphaFold, RCSB PDB). A registry and resilience layer keeps the chat alive when a heavy native component crashes, which had previously taken the whole service down three times.
+
+Unusually for a platform description, **every workflow was tested against an independent comparator under a protocol written, frozen and version-tagged before the run**, with pass floors fixed in advance and errors counted as failures. These tests found and fixed 17 defects and left four failures open, all reported here: blind pocket detection finds the ligand site in 13 of 40 held-out complexes, automatic ligand choice reaches 24 of 30 after a cofactor rule, gas-phase refinement is not exactly repeatable, and paralogue recovery misses its floor in the default hit list.
+
+MUMO is free for education and research at https://mowriss-mumo.hf.space.
+
+**Keywords:** drug discovery platform; multi-agent system; conversational interface; molecular docking; ADMET; software validation
+
+---
+
+## 1. Introduction
+
+[INTRO PARAGRAPH 1 — the fragmentation problem. Each step of a computational campaign lives in its own interface, with its own file format and its own notion of what a "target" is. Figure 1A.]
+
+[INTRO PARAGRAPH 2 — what exists now, named and credited: integrated web servers that automate one stage well (for example blind docking servers that combine cavity detection with docking); all-in-one screening platforms that expose many docking engines and scoring functions through a graphical interface; model-serving platforms that publish machine-learning predictors as web services; and, most recently, agent systems built on large language models that orchestrate chemistry tools, plan syntheses or propose repurposing candidates. Cite CB-Dock2, DockM8, NERDD, ChemCrow, Coscientist, ChatDRex, GPCRAgent, ChatInvent — full details in `PATTERN_ANALYSIS.md`.]
+
+[INTRO PARAGRAPH 3 — the gap MUMO fills: those systems are either one stage made excellent, or an agent layer over a chemistry toolbox without the structural stages; few give a non-programmer a single conversational entry point that runs target discovery, structure work, docking, simulation, properties and reporting, and fewer still publish a pre-registered test of each stage.]
+
+**Here we present MUMO.** Its design rests on four decisions:
+
+1. **One entry point, many entry paths.** A user may start from a disease, a target, a ligand, a pasted SMILES string, an uploaded structure or a spreadsheet. Every workflow also works alone.
+2. **Real tools, not reimplementations.** Each workflow wraps an established program or database, so results are comparable with what a specialist would obtain, and every version is recorded.
+3. **The chat must survive its own heavy components.** Docking, molecular dynamics and quantum chemistry are native code that can crash the process. MUMO isolates them behind a registry and a resilience layer.
+4. **The platform is tested, and the tests are published.** Each workflow has a frozen protocol, a floor fixed before the run, and saved evidence, including for the tests it failed.
+
+## 2. MUMO: overview and architecture
+
+### 2.1 From one request to one answer
+
+Figure 1 contrasts the usual route with MUMO. Figure 2 shows the architecture. A request passes through five stages:
+
+1. **Front door.** The chat parses intent and fills the slots a workflow needs (a disease, a gene, a ligand, a structure), asking the user only for what is missing.
+2. **Request router.** `dispatch.py` maps the request to one or more workflows, in the order the user asked for them, and recognises requests that are out of scope rather than guessing.
+3. **Workflows.** Eleven agents (Table 1), each owning one job and one set of tools.
+4. **Tools and databases.** The external programs and services behind the agents.
+5. **Result panel and run evidence.** Structures, poses and tables appear beside the chat; a JSON record and an optional `.docx`/PDF report capture what was run.
+
+### 2.2 The eleven workflows
+
+**Table 1. The workflows, what each does, and what stands behind it.**
+
+| Workflow | What the user asks for | Backed by | Typical input → output |
+|---|---|---|---|
+| **Compass** | targets for a disease | Open Targets | disease name → ranked targets with association scores |
+| **Scout** | known ligands for a target | ChEMBL | gene or target name → potent measured binders with SMILES and pChEMBL |
+| **Nexus** | the network around a protein | STRING | protein → interaction partners, enrichment |
+| **Helix** | sequence relatives | BLAST+ 2.17.0, Swiss-Prot | sequence or accession → ranked homologues, optional species filter |
+| **Atlas** | a structure, prepared and checked | UniProt, RCSB PDB, AlphaFold, Top8000/MolProbity | gene → accession, structure, Ramachandran validation, candidate site |
+| **Pose** | docking and contacts | AutoDock Vina 1.2.5, Meeko, ProLIF | receptor + ligand → poses, scores, residue contacts |
+| **Anchor** | does the pose hold | OpenMM, OpenFF | complex → gas-phase refinement, stability verdict |
+| **Orbit** | electronic properties | GFN2-xTB | molecule → HOMO, LUMO, gap |
+| **Fate** | is it drug-like, is it safe | ADMET-AI (TDC/Chemprop), RDKit | SMILES → property panel, rule filters, ADMET predictions |
+| **Flux** | what the body does to it | SMARTS transformation rules | SMILES → predicted metabolites and routes |
+| **Quill** | write it up | python-docx, Playwright, matplotlib | any run → `.docx`/PDF report and run-evidence JSON |
+
+### 2.3 Keeping the chat alive
+
+MUMO was taken down three times by the same failure: one heavy native component segmentation-faulted and the container died, taking the chat with it. The fix was a **specialist split**: workflows are declared in a registry, and calls pass through a resilience layer with a circuit breaker, so a workflow that dies is reported as failed while the conversation continues. The registry, client and referral behaviour were tested against a dead address and a deliberately broken server (section 5). **In the present release every specialist runs in-process**: the HTTP client and one deployed specialist service exist but the chat does not call them, and the README states this. [AUTHORS: keep this sentence. It is the honest version, and the earlier README claim was corrected on 2026-11-08.]
+
+### 2.4 What MUMO records
+
+Every run writes an evidence file: the request, the workflows chosen, each external call, the version of every tool, the hash of every file and the result. Quill turns the same record into a report. This is what makes a MUMO result checkable by someone who was not there, and it is also what made the validation in section 5 possible.
+
+### 2.5 Implementation
+
+Python; Streamlit front end; Supabase for optional sign-in and cross-device history; Docker image deployed on Hugging Face Spaces. Heavy stacks (OpenMM, GFN2-xTB) live in isolated environments so their dependencies cannot break the chat. [AUTHORS: add versions, container size and anything else you want on record.]
+
+## 3. The web interface
+
+[FIGURE 3 — annotated screenshots, panels (A)–(D): (A) the chat entry with the workflow menu; (B) a target result panel (evidence table); (C) a docking result with the 3D viewer and contact list; (D) the exported report. **Screenshots not yet captured — see the note at the end of this file.**]
+
+[FIGURE 4 — a single conversation shown end to end: the user's request, MUMO's clarifying question, the workflows it chose, and the panel it produced. **To capture.**]
+
+Text to write once the screenshots exist, in the manner of CB-Dock2: walk the reader through the panels in order, saying what each control does and what the user sees.
+
+## 4. Worked examples
+
+### 4.1 From a disease to a docked pose
+
+One request, carried end to end, using the same functions the chat calls. [RESULTS BEING GENERATED — `manuscript/case_study/case_study_1.json`. Numbers confirmed so far:]
+
+- **Compass** resolved *Parkinson disease* to MONDO_0005180 and returned ten evidence-ranked targets, the strongest being **LRRK2** (leucine-rich repeat kinase 2, association score 0.879).
+- **Scout** resolved LRRK2 in ChEMBL and returned its most potent measured binders (pChEMBL ≥ 6.0) with SMILES.
+- **Atlas** mapped LRRK2 to UniProt **Q5S007** and retrieved an experimental structure linked to that accession, **PDB 2ZEJ, chain A**, selecting the annotated protein chain rather than any co-protein.
+- **Pose** prepared the receptor and the strongest ligand and docked it. [SCORES AND CONTACTS TO INSERT]
+- **Fate** returned the drug-likeness panel for the same molecule. [TO INSERT]
+
+[HONEST OBSERVATION TO WRITE AND CHECK: 2ZEJ is a Roc-domain structure of LRRK2, while the ChEMBL binders of LRRK2 are kinase-domain inhibitors. If that is what the run shows, say so plainly: MUMO retrieved a structure that is linked to the right protein but is not the domain the ligand binds, and state what the user should do (name the structure explicitly, or use Atlas's site detection with care). This is the kind of mistake a reader needs to see, and it costs the paper nothing to show it.]
+
+[FIGURE 5 — the docked pose in the receptor, with the contact residues labelled, exactly as the result panel shows it. **To render.**]
+
+### 4.2 A single molecule, pasted
+
+A second example starting from a SMILES string alone, with no target: Fate returns the property panel and rule filters, Flux predicts the first-step metabolites and draws the routes, Orbit returns the frontier orbital energies. This shows that each entry point stands alone. [TO RUN AND FILL IN.]
+
+## 5. Evaluation
+
+The platform was tested workflow by workflow against independent comparators. Protocols were written, committed and git-tagged (`validation-protocol-v0.1` … `v2.0`) **before** the run they govern; each pass criterion is a floor fixed in advance; errors count as failures; nothing was dropped or replaced; any change made after seeing a result was re-tested on a fresh set chosen by a fixed rule and seed. All protocols, checks, manifests and run records are in the repository.
+
+**Table 2. Evaluation summary.** [Condensed from `MUMO_1.0_draft.md` Table 2 — keep the same rows, which are already written and checked against the saved runs.]
+
+Results in brief:
+
+- **Faithful retrieval and reporting.** Report fields reproduced the run-evidence record 1,179 of 1,179; ligand lists, interaction networks, target evidence and BLAST hit lists matched independent queries; Ramachandran classes agreed with wwPDB validation reports for all 8,838 residues tested, with 99.69% of angles within 0.2°.
+- **Docking.** Native redocking placed 8 of 11 complexes under 2 Å (73%, 95% CI 43–90%).
+- **Interactions.** On 30 held-out complexes, hydrogen-bond recall was 0.65 with MUMO's hydrogen-orientation fix against 0.53 without it (gain +0.06 to +0.17, bootstrap 95%).
+- **Properties and metabolism.** The RDKit panel matched PubChem; metabolite recall against curated human metabolism was 0.41 with ranking AUC 0.815 (CI 0.777–0.852).
+- **Routing.** 48 of 48 request cases, 0 of 25 false triggers, 12 of 12 out-of-scope cases.
+
+**The four open failures are stated here and not buried.** Blind pocket detection finds the ligand site within 4 Å in **13 of 40** held-out complexes (33%, CI 20–48%; floor 50%), clearly better than the protein centroid (2 of 40) but not good enough to trust alone. Automatic ligand choice, after the cofactor rule, is right in **24 of 30** fresh complexes — exactly at the 80% floor, with an interval of 0.63–0.90 — and the earlier version failed outright (9 of 20, with redocking at 1 of 20). Anchor's repeat runs differ by 0.9–25 kcal/mol, so verdicts may be reported but exact energies may not. Helix recovers paralogues in only 6 of 9 proteins in the default 25-hit list (floor 8); a species filter fixes this but is not yet wired to the chat.
+
+Validation also found 17 defects that are now fixed and regression-tested, including a filter that counted the wrong atoms, an encoding failure that broke every orbital calculation on Windows, and a ligand-exclusion mismatch that made docking silently skip a receptor. Figure 6 and Figure 7 summarise the held-out results against their floors and the defects before and after each fix.
+
+A separate pharmacophore package was tested under the same regime and **failed** (top pocket within 4 Å for 6 of 40; own-ligand AUC 0.499). It is not part of this release and is reported as a negative result in the supplement.
+
+## 6. Discussion
+
+**Comparison with prior work.** [TO WRITE: against blind-docking servers (one stage, done very well), all-in-one screening platforms (deep but specialist-facing), model-serving platforms (infrastructure), and LLM agent systems (orchestration over mostly cheminformatics tools). MUMO's distinguishing claims: eleven stages including structure, docking, MD and QM behind one conversation; a resilience design born from real outages; and a published pre-registered test of each stage, which the comparators largely do not report.]
+
+**Limitations.** MUMO wraps tools; it does not improve them, and a faithful wrapper of an inaccurate method is still inaccurate. Blind pocket finding, docking without a stated ligand, heme-protein redocking and exact refinement energies should not be relied on. ADMET-AI's own accuracy was not tested. The remote-specialist path is not wired to the chat. The intent parser was not tested, and routing labels are one person's judgement on a small set. Validation was performed by the authors, on one machine, and a fresh-environment re-run is still outstanding.
+
+**Future directions.** Further workflows are added one at a time as numbered versions, each with its own frozen protocol and held-out test, and each version's failures published with it. A mass-spectrum identification workflow (GC-MS and LC-MS/MS library matching) is in preparation for the next release.
+
+## 7. Availability
+
+Free for education and research at **https://mowriss-mumo.hf.space**. Source code, protocols, checks and run evidence: [REPOSITORY URL AND RELEASE TAG]. Licence: [TO CONFIRM]. MUMO is not a commercial product and is not for clinical use.
+
+## Declarations
+
+[Funding, competing interests, CRediT contributions, AI-assistance statement and data availability — carry over from `MUMO_1.0_draft.md`.]
+
+## References
+
+[TO COMPLETE. Tools: AutoDock Vina, Meeko, RDKit, ProLIF, PLIP, OpenMM, OpenFF, GFN2-xTB, ADMET-AI/TDC, Chemprop, BLAST+, python-docx. Databases: Open Targets, ChEMBL, STRING, UniProt, AlphaFold, RCSB PDB, Swiss-Prot, wwPDB/MolProbity, QM9, PubChem. Comparable platforms: CB-Dock2, DockM8, NERDD, ChemCrow, Coscientist, ChatDRex, GPCRAgent, ChatInvent — DOIs in `PATTERN_ANALYSIS.md`. No citation has been inserted automatically, so that none is invented.]
+
+---
+
+## What this draft still needs
+
+1. **Screenshots (Figures 3 and 4).** Not captured. The Browser pane in this environment cannot render, and Playwright's browser is not installed. Either the authors supply screenshots of the live service, or the Playwright Chromium bundle (~130 MB, from Microsoft's Playwright CDN) is installed so they can be captured reproducibly at a fixed window size.
+2. **Case-study numbers** (section 4.1) and the second example (4.2).
+3. **Figure 5**, the docked pose image.
+4. **Introduction prose** and the comparison paragraph in the Discussion.
+5. **References.**

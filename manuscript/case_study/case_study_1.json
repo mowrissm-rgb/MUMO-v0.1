@@ -1,0 +1,79 @@
+{
+ "disease": "Parkinson disease",
+ "generated": "2026-12-12T03:48:44.058316+00:00",
+ "steps": [
+  {
+   "step": "Compass: disease to evidence-ranked targets (Open Targets)",
+   "started": "2026-12-12T03:48:37.700542+00:00",
+   "result": {
+    "disease_id": "MONDO_0005180",
+    "matched_name": "Parkinson disease",
+    "n_targets": 10,
+    "targets": [
+     {
+      "symbol": "LRRK2",
+      "ensembl_id": "ENSG00000188906",
+      "name": "leucine rich repeat kinase 2",
+      "score": 0.879
+     },
+     {
+      "symbol": "ATP13A2",
+      "ensembl_id": "ENSG00000159363",
+      "name": "ATPase cation transporting 13A2",
+      "score": 0.871
+     },
+     {
+      "symbol": "SNCA",
+      "ensembl_id": "ENSG00000145335",
+      "name": "synuclein alpha",
+      "score": 0.871
+     },
+     {
+      "symbol": "PRKN",
+      "ensembl_id": "ENSG00000185345",
+      "name": "parkin RBR E3 ubiquitin protein ligase",
+      "score": 0.852
+     },
+     {
+      "symbol": "PINK1",
+      "ensembl_id": "ENSG00000158828",
+      "name": "PTEN induced kinase 1",
+      "score": 0.851
+     },
+     {
+      "symbol": "PLA2G6",
+      "ensembl_id": "ENSG00000184381",
+      "name": "phospholipase A2 group VI",
+      "score": 0.827
+     },
+     {
+      "symbol": "DNAJC6",
+      "ensembl_id": "ENSG00000116675",
+      "name": "DnaJ heat shock protein family (Hsp40) member C6",
+      "score": 0.82
+     },
+     {
+      "symbol": "PARK7",
+      "ensembl_id": "ENSG00000116288",
+      "name": "Parkinsonism associated deglycase",
+      "score": 0.811
+     },
+     {
+      "symbol": "FBXO7",
+      "ensembl_id": "ENSG00000100225",
+      "name": "F-box protein 7",
+      "score": 0.801
+     },
+     {
+      "symbol": "VPS35",
+      "ensembl_id": "ENSG00000069329",
+      "name": "VPS35 retromer complex component",
+      "score": 0.785
+     }
+    ]
+   },
+   "status": "OK",
+   "seconds": 6.4
+  }
+ ]
+}

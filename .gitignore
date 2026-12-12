@@ -35,3 +35,5 @@ bin/mdenv/
 
 # BLAST+ build (on E:), fetched manually for the Helix validation
 bin/blast/
+manuscript/case_study/work/
+manuscript/case_study/_run.log
