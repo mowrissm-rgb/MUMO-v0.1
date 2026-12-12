@@ -285,11 +285,29 @@ aromatic hydroxylation, not the two-electron oxidation of a para-aminophenol to 
 rule can generate it. A user who asked Flux what the body does to paracetamol would be told about
 clearance and not about the hazard.
 
-Second, **one predicted structure is chemically malformed.** The amide-hydrolysis product is emitted as
-`[NH]c1ccc(O)cc1` - formula C6H6NO, carrying one unpaired electron - rather than 4-aminophenol,
-`Nc1ccc(O)cc1` (C6H7NO). The hydrolysis rule leaves the nitrogen with one hydrogen instead of two,
-producing an aminyl radical where it should produce a primary amine. The route is right; the structure
-written for it is not.
+Second, **one predicted structure was chemically malformed.** The amide-hydrolysis product was emitted
+as `[NH]c1ccc(O)cc1` - formula C6H6NO, carrying one unpaired electron - rather than 4-aminophenol,
+`Nc1ccc(O)cc1` (C6H7NO). The route was right; the structure written for it was not.
+
+That second defect was traced, and it was not a typo but a class of mistake. Six rules fixed the
+hydrogen count on a *mapped product atom*; because a mapped atom carries its identity from the
+reactant, such a count is correct only for the substrate class the rule's author had in mind, and the
+other class comes out one hydrogen short, which RDKit stores as an unpaired electron. Three rules were
+affected, each silently correct on the substrate it was written for: amide hydrolysis (wrong on
+secondary and primary amides), N-dealkylation (wrong on secondary amines) and carbonyl reduction
+(wrong on aldehydes).
+
+It was repaired under the same regime as everything else in this paper (protocol v2.1). A test pinning
+both substrate classes for each of the three rules, and asserting over the whole rule set that no rule
+may turn a closed-shell substrate into a radical, was written **first** and seen to fail; the fix
+removed the fixed hydrogen count from the three mapped product atoms and changed nothing else; and the
+frozen held-out set of protocol v1.3 - the same 130 drugs, same manifest, same seed - was re-run to
+measure the effect. Held-out recall rose from 0.442 to **0.461**, top-10 recall from 0.315 to
+**0.318**, and the ranking AUC fell from 0.794 to **0.786**, within overlapping intervals; all four
+criteria pass, as before. A valence repair that corrects the chemistry without materially moving
+performance is exactly what one should expect, and the point of measuring was to find out rather than
+to assume. The NAPQI gap above is **not** fixed: it needs a new rule, which is a new claim and so a new
+held-out test.
 
 **Orbit was skipped**, not failed: GFN2-xTB is installed in an isolated environment and was not present
 on the machine used for this example, so the frontier-orbital step was recorded as skipped with that
@@ -401,9 +419,11 @@ re-test of this is the next protocol version.
 linked to LRRK2 that is the Roc GTPase domain, while the ligands it had just found are kinase-domain
 inhibitors. The platform matches proteins, not binding sites.
 
-**Two defects in the metabolism rules** were found by worked example 2 and are not yet fixed: no rule
-can generate the quinone-imine oxidation that produces NAPQI from paracetamol, and the amide-hydrolysis
-rule emits an aminyl radical in place of a primary amine (section 4.2).
+**Flux cannot predict NAPQI.** No rule performs the quinone-imine oxidation that produces the reactive,
+hepatotoxic metabolite of paracetamol, so the route most worth knowing about for that drug is absent
+(section 4.2). Adding the rule is a new claim and needs its own held-out test. A second defect found by
+the same example - three rules emitting radical products for one of their two substrate classes - was
+repaired under protocol v2.1 and re-measured on the frozen held-out set.
 
 **Other known limits.** Heme-protein redocking and exact refinement energies are unreliable; Anchor's
 repeat runs differ by 0.9-25 kcal/mol, so its verdicts may be quoted but its energies may not.
@@ -473,10 +493,9 @@ the titles above have been checked, these have not.]
 
 ## What this draft still needs
 
-1. **Two defects found by worked example 2, to be recorded as protocol items, not quietly patched:**
-   Flux's rule set cannot generate NAPQI from paracetamol (no quinone-imine oxidation rule), and its
-   amide-hydrolysis rule emits an aminyl radical instead of a primary amine. The second is a
-   straightforward fix; both need a frozen test before and after.
+1. **A metabolism rule for quinone-imine oxidation**, so that Flux can predict NAPQI, under its own
+   protocol version and held-out test. The companion defect (radical products from three rules) was
+   fixed and re-measured under protocol v2.1.
 3. **Tool and database citations** (see the note in the References section). The nine papers cited in
    the Introduction are verified; the tool references are not yet written and must not be filled from
    memory.
