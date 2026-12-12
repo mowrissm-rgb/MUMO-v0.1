@@ -306,8 +306,20 @@ measure the effect. Held-out recall rose from 0.442 to **0.461**, top-10 recall 
 **0.318**, and the ranking AUC fell from 0.794 to **0.786**, within overlapping intervals; all four
 criteria pass, as before. A valence repair that corrects the chemistry without materially moving
 performance is exactly what one should expect, and the point of measuring was to find out rather than
-to assume. The NAPQI gap above is **not** fixed: it needs a new rule, which is a new claim and so a new
-held-out test.
+to assume. The NAPQI gap was **not** closed, and the reason is worth more than the rule would have been. Adding
+a quinone-imine rule is a new capability claim, so under the same protocol a test set was selected
+first, by a fixed structural rule, before anything was written (protocol v2.2): every drug in ChEMBL's
+metabolism table carrying the para-aminophenol motif that is oxidised to a quinone imine. The search
+covered 2,147 metabolism records and 871 resolved molecules and returned **exactly one** such drug -
+paracetamol, the molecule that revealed the gap. The same count holds in the two existing corpora: 0
+of 66 development drugs and 1 of 130 held-out drugs, again paracetamol, whose curated reference does
+record the quinone imine, so the missing rule is already costing measured recall on that one case.
+
+With zero independent cases the rule was not added. Written now, it would be fitted to the single
+molecule that exposed the gap and scored on a set containing that molecule; held-out recall would
+rise by construction and the number would mean nothing. The limitation stands in the open, and what
+would lift it is named: a reference source that records reactive and oxidative metabolites, which
+ChEMBL's metabolism table largely does not.
 
 **Orbit was skipped**, not failed: GFN2-xTB is installed in an isolated environment and was not present
 on the machine used for this example, so the frontier-orbital step was recorded as skipped with that
@@ -419,9 +431,11 @@ re-test of this is the next protocol version.
 linked to LRRK2 that is the Roc GTPase domain, while the ligands it had just found are kinase-domain
 inhibitors. The platform matches proteins, not binding sites.
 
-**Flux cannot predict NAPQI.** No rule performs the quinone-imine oxidation that produces the reactive,
-hepatotoxic metabolite of paracetamol, so the route most worth knowing about for that drug is absent
-(section 4.2). Adding the rule is a new claim and needs its own held-out test. A second defect found by
+**Flux cannot predict NAPQI, and cannot currently be taught to.** No rule performs the quinone-imine
+oxidation that produces the reactive, hepatotoxic metabolite of paracetamol. A pre-registered search
+for a test set found exactly one qualifying drug in the whole of ChEMBL's metabolism table -
+paracetamol itself - so the rule was deliberately not added rather than fitted to one molecule
+(section 4.2, protocol v2.2). Closing this needs a reference source that records reactive metabolites. A second defect found by
 the same example - three rules emitting radical products for one of their two substrate classes - was
 repaired under protocol v2.1 and re-measured on the frozen held-out set.
 
@@ -493,9 +507,10 @@ the titles above have been checked, these have not.]
 
 ## What this draft still needs
 
-1. **A metabolism rule for quinone-imine oxidation**, so that Flux can predict NAPQI, under its own
-   protocol version and held-out test. The companion defect (radical products from three rules) was
-   fixed and re-measured under protocol v2.1.
+1. **A reference source for reactive metabolites**, so that the quinone-imine (NAPQI) rule can be
+   written and honestly tested. ChEMBL's metabolism table cannot support the claim: it contains one
+   qualifying drug (protocol v2.2). DrugBank metabolism entries or a literature-curated
+   reactive-metabolite set are the candidates.
 3. **Tool and database citations** (see the note in the References section). The nine papers cited in
    the Introduction are verified; the tool references are not yet written and must not be filled from
    memory.

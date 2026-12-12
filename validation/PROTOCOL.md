@@ -792,3 +792,48 @@ without materially changing performance, which is what a valence repair should d
 `20261029T101227Z`) predates both the five rules added under v1.3 and this fix; a development run today
 gives 0.585 and AUC 0.742, but that difference is **not** attributable to this fix and must not be
 quoted as such. Only the held-out table above isolates it.
+
+## Version 2.2: Quinone-imine (NAPQI) rule - selection step, and why the rule was not added
+
+**Run 2026-12-12, before any rule was written.** This entry records a capability that was *proposed*
+and then *not shipped*, because the claim could not be tested.
+
+**The gap.** Worked example 2 of the tool paper showed that Flux cannot predict NAPQI
+(N-acetyl-p-benzoquinone imine) from paracetamol. NAPQI is the reactive metabolite behind paracetamol
+hepatotoxicity, so this is the most clinically important route for that drug, and no rule in the set
+performs the two-electron oxidation of a para-aminophenol to a quinone imine.
+
+**The selection rule, fixed before writing anything** (`scripts/select_quinoneimine_set.py`):
+
+> A drug is eligible if its ChEMBL structure contains `[OX2H]c1ccc([NX3])cc1` - the para-aminophenol
+> or 4-hydroxyanilide motif that is oxidised to a quinone imine - and ChEMBL's metabolism table
+> records at least one metabolite for it. Paracetamol is the case that revealed the gap and is
+> excluded from any floor.
+
+**Result.** The whole ChEMBL metabolism table was searched: **2,147 metabolism records, 832 one-step
+edges, 871 molecules resolved**. Drugs matching the motif: **1**. That one drug is paracetamol.
+Independent cases: **0**.
+
+| | count |
+|---|---|
+| Motif matches in ChEMBL's metabolism table | 1 |
+| Of which the discovery case (paracetamol) | 1 |
+| Independent candidate drugs | **0** |
+| Candidates with a quinone imine actually recorded | 0 |
+
+For completeness, the motif count in the two existing corpora is the same story: **0 of 66**
+development drugs, and **1 of 130** held-out drugs - paracetamol again, whose curated reference *does*
+record the quinone imine, so the missing rule is already costing measured recall on that one drug.
+
+**Decision: the rule was not added.** With zero independent cases, any rule written now would be
+fitted to the single molecule that exposed the gap, and the only set able to score it contains that
+same molecule. Adding it would raise held-out recall by construction and the number would mean
+nothing. That is precisely the circularity this protocol exists to prevent, and the fact that the
+change would look like an improvement is the reason to refuse it rather than a reason to make it.
+
+**What would make the claim testable**, and what the next attempt must do first: a reference source
+that records reactive and oxidative metabolites, which ChEMBL's metabolism table largely does not -
+candidates include DrugBank's metabolism entries and literature-curated reactive-metabolite sets. A
+fresh corpus from such a source, drawn by a fixed structural rule and frozen, would give an honest
+denominator. Until then the limitation is reported in RESULTS.md and in the paper, and Flux continues
+to say nothing about NAPQI rather than something unvalidated.
